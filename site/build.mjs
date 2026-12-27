@@ -37,6 +37,13 @@ const footer = `<footer><div class="wrap">
 const header = `<header><div class="wrap row">${brand}<a class="push" href="/">Home</a><a class="wide" href="/guide/">How to Play</a><a href="/#player" class="cta">Play now</a></div></header>`
 const routes = ['/',...Object.keys(pages).map(k=>'/'+k+'/'),'/sitemap/']
 pages.sitemap = {label:'Sitemap',title:'San Andreas Website Sitemap',description:'Find the browser game, player guides, help pages, contact information and website policies in one place.',body:`<h2>Player and guides</h2><div class="links"><a href="/">Play GTA San Andreas</a><a href="/#about">About the game and screenshots</a><a href="/#embed">Embed on your site</a><a href="/#faq">Frequently asked questions</a>${['guide','requirements','troubleshooting'].map(link).join('')}</div><h2>Website and policies</h2><div class="links">${Object.keys(pages).slice(3).map(link).join('')}</div>`}
+function shareTags(url,name,summary) {
+  const image=origin+'/site/san-andreas-share.png'
+  const imageAlt='GTA San Andreas artwork of a man wearing an orange cap, sunglasses and a gold chain'
+  return `<meta property="og:type" content="website"><meta property="og:url" content="${url}"><meta property="og:title" content="${escape(name)}"><meta property="og:description" content="${escape(summary)}">
+<meta property="og:image" content="${image}"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="640"><meta property="og:image:height" content="640"><meta property="og:image:alt" content="${imageAlt}">
+<meta name="twitter:card" content="summary"><meta name="twitter:image" content="${image}"><meta name="twitter:image:alt" content="${imageAlt}"><meta name="twitter:title" content="${escape(name)}"><meta name="twitter:description" content="${escape(summary)}">`
+}
 function page(path,label,name,summary,body) {
   const url=origin+path, top=path==='/', missing=path==='/404.html'
   const graph=[
@@ -46,21 +53,19 @@ function page(path,label,name,summary,body) {
   if (top) graph.push({'@type':'VideoGame',name:'Grand Theft Auto: San Andreas',playMode:'https://schema.org/SinglePlayer',publisher:{'@type':'Organization',name:'Rockstar Games'}},
     {'@type':'FAQPage','@id':url+'#faq',mainEntity:faq.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))})
   else graph.push({'@type':'BreadcrumbList',itemListElement:['Home',label].map((item,i)=>({'@type':'ListItem',position:i+1,name:item,item:i?url:origin+'/'}))})
-  const image=origin+'/site/social.jpg'
   return `<!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${escape(name)}</title><meta name="description" content="${escape(summary)}">
 ${missing?'<meta name="robots" content="noindex">':`<link rel="canonical" href="${url}"><script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':graph})}</script>`}
 <meta name="theme-color" content="#101311"><link rel="icon" href="/favicon.svg">
 ${top?'<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png">':''}
-<meta property="og:type" content="website"><meta property="og:url" content="${url}"><meta property="og:title" content="${escape(name)}"><meta property="og:description" content="${escape(summary)}">
-<meta property="og:image" content="${image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A green lowrider overlooking Los Santos at sunset">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${image}"><meta name="twitter:title" content="${escape(name)}"><meta name="twitter:description" content="${escape(summary)}">
+${shareTags(url,name,summary)}
 <link rel="stylesheet" href="/site/site.css"><script defer src="/site/site.js"></script></head>
 <body>${top?body:header+`<main class="article"><nav aria-label="Breadcrumb"><a href="/">Home</a> / ${label}</nav><h1>${label}</h1>${body}<a class="external" href="/">← Back to the game</a></main>`}${footer}</body></html>`
 }
 cpSync('site/static','dist/site',{recursive:true})
-makePlayer(readFileSync('dist/index.html','utf8'),write)
+const playerTags=shareTags(origin+'/embed','GTA San Andreas Browser Player',description)
+makePlayer(readFileSync('dist/index.html','utf8').replace('</head>',playerTags+'</head>'),write)
 write('index.html',page('/','Home',title,description,home(origin,icon,escape)))
 for (const [slug,p] of Object.entries(pages)) write(slug+'/index.html',page('/'+slug+'/',p.label,p.title,p.description,p.body))
 write('404.html',page('/404.html','Page not found','404 – Page Not Found','Find your way back to the San Andreas browser game.',`<p>This address doesn’t lead to a page. Check the spelling or use the links below to get back on the road.</p><div class="links">${['guide','troubleshooting','sitemap','contact'].map(link).join('')}</div>`))

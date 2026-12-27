@@ -21,9 +21,9 @@ export const faq = [
 ]
 const scenes = [
   ['grove','Ganton','CJ looking across the Grove Street cul-de-sac at a parked car'],
-  ['strip','Las Venturas','A police car beside CJ on a Las Venturas boulevard at sunset'],
+  ['strip','Las Venturas','CJ on a Las Venturas boulevard beside a police car at sunset'],
   ['square','Los Santos','CJ on a downtown Los Santos street near City Hall'],
-  ['pier','Santa Maria Beach','The waterfront at Santa Maria Beach']
+  ['pier','Santa Maria Beach','CJ standing on the pier at Santa Maria Beach with the ocean behind him']
 ]
 export function home(origin,icon,escape) {
   const code = `<iframe

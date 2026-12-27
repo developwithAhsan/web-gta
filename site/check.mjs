@@ -26,6 +26,15 @@ for (const path of paths) {
     if(url.hash) assert.ok(read(file).includes('id="'+url.hash.slice(1)+'"'),href)
   }
 }
+for(const file of [...paths.map(p=>p.slice(1)+'index.html'),'embed.html','404.html']){
+  const html=read(file)
+  for(const [,tag] of html.matchAll(/(<img\b[^>]*>)/gi)) assert.match(tag,/\salt="[^"]+"/,file)
+  for(const key of ['og','twitter']){
+    assert.ok(html.includes(key+':image" content="'+origin+'/site/san-andreas-share.png"'),file)
+    assert.ok(new RegExp(key+':image:alt" content="[^"]+"').test(html),file)
+  }
+}
+assert.ok(existsSync('dist/site/san-andreas-share.png'))
 assert.equal(titles.size,paths.length)
 assert.equal(descriptions.size,paths.length)
 assert.ok(read('embed.html').includes('noindex'))
