@@ -1,7 +1,9 @@
 import {credit} from './articles.mjs'
 
 export const title = 'Play GTA San Andreas Online | Free in Browser'
-export const description = 'Play GTA San Andreas online in your browser. Start a single-player campaign, learn PC and mobile controls, and find out how to save your progress.'
+const opening = 'Play GTA San Andreas (2004) free in your browser with PC and mobile touch controls.'
+const features = 'Explore San Andreas, complete missions, and use cheat codes on PC.'
+export const description = opening+' '+features
 export const faq = [
   ['Can I play GTA San Andreas online in my browser?', 'Yes. You can play Grand Theft Auto: San Andreas on this website. Scroll up to the player, wait for Start Game and choose New Game to begin. Online access here means a single-player game running in your browser.'],
   ['Do I need to install an app?', 'No separate game client is needed. Your browser still downloads scripts, models, textures and other game data, so the first visit can use a significant amount of data.'],
@@ -54,7 +56,7 @@ export function home(origin,icon,escape) {
     <section id="about" class="block">
       <div class="tag">Single player &nbsp; / &nbsp; Open world</div>
       <h1>${title}</h1>
-      <p class="lead"><strong><em>Play GTA San Andreas right here in your browser.</em></strong> Choose Start Game, then New Game to follow CJ home, or Load Game to return to a save on this device.</p>
+      <p class="lead"><strong><em>${opening.replace(/GTA San Andreas \(2004\)|PC|mobile touch controls/g,'<span>$&</span>')}</em></strong> ${features.replace('cheat codes','<strong>cheat codes</strong>')}</p>
       <div class="split">
         <div><h2>About GTA San Andreas</h2>
         <p>Five years after leaving Los Santos, Carl “CJ” Johnson returns for his mother’s funeral. His first trip home ends in an alley with a bicycle. The ride back to Grove Street introduces the neighborhood you’ll spend the next few hours trying to hold together.</p>

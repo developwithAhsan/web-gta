@@ -141,7 +141,9 @@ main:has(#about){overflow:clip}
 }
 #about h1{letter-spacing:-.015em;text-shadow:0 2px 13px #09100c}
 #about .lead{max-width:min(61%,720px);margin-bottom:clamp(70px,8vw,116px);color:#d0d7d1}
-#about .lead strong{color:#d2f3cf}
+#about .lead strong{color:#d2f3cf;font-weight:700}
+#about .lead em{font-style:italic}
+#about .lead em span,#about .lead>strong+strong{color:#fff3bc}
 .block .tag{letter-spacing:2px}
 #gallery{outline:1px solid #ffffff1a;border-radius:9px;box-shadow:0 20px 48px #0005}
 #gallery figcaption{position:relative;background:linear-gradient(105deg,#212d25,#141a16)}

@@ -26,6 +26,10 @@ for (const path of paths) {
     assert.equal(html.match(/<h1>(.*?)<\/h1>/)[1],page.name)
     assert.equal(html.match(/<title>(.*?)<\/title>/)[1],page.name)
     assert.equal(html.match(/name="description" content="([^"]+)"/)[1],page.description)
+    const lead=html.match(/<p class="lead">(.+?)<\/p>/)[1]
+    assert.equal(lead.replace(/<[^>]+>/g,''),page.description)
+    assert.ok(lead.startsWith('<strong><em>') && lead.includes('</em></strong>'))
+    assert.ok(lead.includes('<strong>cheat codes</strong>'))
     assert.equal(graph.find(node=>node['@id']===page.mainEntity['@id']).url,origin+'/')
     assert.ok(html.includes('href="'+origin+'/embed"'))
     assert.ok(html.includes('src=&quot;'+origin+'/embed&quot;'))
