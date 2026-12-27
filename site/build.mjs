@@ -37,6 +37,43 @@ const footer = `<footer><div class="wrap">
 const header = `<header><div class="wrap row">${brand}<a class="push" href="/">Home</a><a class="wide" href="/guide/">How to Play</a><a href="/#player" class="cta">Play now</a></div></header>`
 const routes = ['/',...Object.keys(pages).map(k=>'/'+k+'/'),'/sitemap/']
 pages.sitemap = {label:'Sitemap',title:'San Andreas Website Sitemap',description:'Find the browser game, player guides, help pages, contact information and website policies in one place.',body:`<h2>Player and guides</h2><div class="links"><a href="/">Play GTA San Andreas</a><a href="/#about">About the game and screenshots</a><a href="/#embed">Embed on your site</a><a href="/#faq">Frequently asked questions</a>${['guide','requirements','troubleshooting'].map(link).join('')}</div><h2>Website and policies</h2><div class="links">${Object.keys(pages).slice(3).map(link).join('')}</div>`}
+const homepageKeywords = [
+  "gta san andreas online",
+  "gta san andreas online play",
+  "gta san andreas online play in browser",
+  "gta san andreas online in browser",
+  "gta san andreas online play in browser mobile",
+  "gta san andreas online website play",
+  "gta san andreas web edition online",
+  "gta san andreas online play now free",
+  "gta san andreas online free play",
+  "gta san andreas online free game",
+  "free gta san andreas online",
+  "game gta san andreas online",
+  "game gta san andreas online play free",
+  "can you play gta san andreas online",
+  "how to play gta san andreas online on laptop",
+  "gta san andreas online mobile",
+  "gta san andreas online for android",
+  "gta san andreas online for pc",
+  "gta san andreas online multiplayer",
+  "project gta san andreas online",
+  "gta san andreas definitive edition online play",
+  "gta san andreas online release date",
+  "gta san andreas online github",
+  "existe el gta san andreas online",
+  "gta sa online",
+  "gta sa play online",
+  "play gta sa online",
+  "gta sa browser",
+  "gta sa in browser",
+  "gta sa online in browser",
+  "play gta sa online browser",
+  "can you play gta sa online",
+  "how to play gta sa online in browser",
+  "project gta sa online",
+  "GTA San Andreas"
+].join(', ')
 function shareTags(url,name,summary) {
   const image=origin+'/site/san-andreas-share.png'
   const imageAlt='GTA San Andreas artwork of a man wearing an orange cap, sunglasses and a gold chain'
@@ -55,7 +92,7 @@ function page(path,label,name,summary,body) {
   else graph.push({'@type':'BreadcrumbList',itemListElement:['Home',label].map((item,i)=>({'@type':'ListItem',position:i+1,name:item,item:i?url:origin+'/'}))})
   return `<!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>${escape(name)}</title><meta name="description" content="${escape(summary)}">
+<title>${escape(name)}</title><meta name="description" content="${escape(summary)}">${top?'<meta name="keywords" content="'+escape(homepageKeywords)+'">':''}
 ${missing?'<meta name="robots" content="noindex">':`<link rel="canonical" href="${url}"><script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':graph})}</script>`}
 <meta name="theme-color" content="#101311"><link rel="icon" href="/favicon.svg">
 ${top?'<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png">':''}
