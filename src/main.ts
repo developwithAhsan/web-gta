@@ -487,6 +487,7 @@ import { Input } from './input/Input';
 import { GamepadInput } from './input/GamepadInput';
 import { cacheFirstVisit, initialSceneWriter, registerShell } from './core/serviceWorker';
 import { storagePanel, optionalStorage } from './ui/storagePanel';
+import { touchOverlay } from './input/touchOverlay';
 import { TouchControls, enterWidgetArt, goFullscreen, offerInstall, showHelpIcons, touchSettingsPanel, wantsTouchControls } from './input/TouchControls';
 import { attackWidgetArt } from './input/nativeAttackWidgetArt';
 import { DENSITY_SCALE, SIDE_MISSION_VEHICLES, readTouchSettings, resolutionRatio, saveTouchSettings } from './input/touchSettings';
@@ -2435,6 +2436,8 @@ async function boot() {
   const mouseSettings=readMouseSettings();
   // On a touch screen the drag's vertical look follows the touch settings' Invert look; the mouse's is hidden there.
   const touchScreen=wantsTouchControls();let touchSettings=readTouchSettings();
+  // Start with the two steering arrows unless the player has chosen another layout.
+  if(!touchSettings.steeringChosen)touchSettings={...touchSettings,steering:'arrows'};
   // A phone that says it is weak starts at the port's preset for one (devicePreset), before its first frame; the measured
   // play (AutoQuality) may still step it down. Settings the player chose stay.
   if(touchScreen&&!touchSettings.qualityChosen&&touchSettings.effects==='high'&&!navigator.webdriver){
@@ -5034,7 +5037,9 @@ async function boot() {
   /** The target the touch aim assist last eased onto, kept while it stays near the crosshair. */
   let aimAssistHandle:number|undefined;
   let touchPanel:{element:HTMLElement;display:HTMLElement;refresh():void}|undefined;
-  const touch=touchScreen?new TouchControls(input,hud.element,{pause:()=>input.onPause(),arsenal:directPlay?()=>{if(!paused&&!navigation?.open)arsenal.toggle(true);}:undefined,playOn:()=>{hud.menu.inert=false;if(started&&paused)play();}},touchSettings,next=>{touchSettings=next;saveTouchSettings(next);useTouchControlNames(true,next.steering);hud.refreshHelp();applyVisualEffects();}):undefined;
+  const createPad=()=>new TouchControls(input,hud.element,{pause:()=>input.onPause(),arsenal:directPlay?()=>{if(!paused&&!navigation?.open)arsenal.toggle(true);}:undefined,playOn:()=>{hud.menu.inert=false;if(started&&paused)play();}},touchSettings,next=>{touchSettings=next;saveTouchSettings(next);useTouchControlNames(true,next.steering);hud.refreshHelp();applyVisualEffects();});
+  const touch=touchScreen?createPad():undefined;
+  const overlay=touchOverlay(hud.element,touch,createPad);
   if(touch)carEntry.onLocked=text=>{if(!hud.messageShowing)hud.message(text,1800);};
   /** The touch settings' population share (peds through the density multiplier, cars through the fleet's traffic scale). */
   const touchPopulation=()=>touch?DENSITY_SCALE[touchSettings.density]:1;
@@ -5753,7 +5758,9 @@ async function boot() {
     // The on-foot key hints (jump, crouch, enter car) do not apply in a vehicle.
     const inVehicle=remoteMode()||!!(fleet?.occupiedTrain||worldCar?.occupied||fleet?.occupied||fleet?.occupiedPlane||fleet?.occupiedBoat||fleet?.occupiedBike||playerPassenger);
     hud.element.classList.toggle('in-vehicle',inVehicle);
-    if(!touch)return;
+    const pad=overlay.sync(started&&!paused&&!loadingCheckpoint()&&!navigation?.open&&!arsenal.open&&!sceneDialog.open,gamepad.lastUsed>lastTouchAt);
+    if(touch&&fleet)fleet.trafficScale=touchPopulation();
+    if(!pad)return;
     const asked=hud.shownPrompts().flatMap(controlsNamedIn);
     // Keep the captured Action button until release if FUDHLP3 expires mid-hold.
     if(!inVehicle&&input.down('Tab')&&!playerControlsDisabled())asked.push('PED_ANSWER_PHONE');
@@ -5809,21 +5816,33 @@ async function boot() {
      onBike:!!fleet?.occupiedBike}));
     // A plane with retracting gear puts up Gear in the air, and the Hydra VTOL.
     {const plane=fleet?.controlledPlane;if(plane?.retractableGear&&!plane.grounded)asked.push('AIRCRAFT_GEAR');if(plane?.modelId===520)asked.push('AIRCRAFT_VTOL','AIRCRAFT_TARGET','AIRCRAFT_FLARE');}
-    // Flying, the look keys are the rudder the Yaw buttons already are, and help names them so. In a road vehicle with a
-    // drive-by to fire (the driver's SMG, or a passenger's seat), looking out of either side comes up.
-    {const flying=!!fleet?.controlledPlane,inv=weapons.inventory;
-     if(flying){for(let i=asked.length-1;i>=0;i--)if(asked[i]==='VEHICLE_LOOKLEFT'||asked[i]==='VEHICLE_LOOKRIGHT')asked.splice(i,1);}
-     else if(inVehicle&&!held&&mission?.runtime.game.playerInfo.canDoDriveBy!==false&&(playerPassenger||inv.inSlot(inv.slotOf(28))!==undefined))asked.push('VEHICLE_LOOKLEFT','VEHICLE_LOOKRIGHT');
-    }
-    touch.setVisible(!paused&&!loadingCheckpoint()&&!navigation?.open&&!arsenal.open&&!(gamepad.lastUsed>lastTouchAt));
+    // Mirror the existing vehicle controls for the HUD only. Never select a
+    // weapon, spend ammunition or bypass mission restrictions from the pad.
+    const plane=fleet?.controlledPlane,boat=fleet?.occupiedBoat,bike=fleet?.occupiedBike;
+    const driver=worldCar?.occupied&&carEntry.phase==='seated'?worldCar:undefined;
+    const canFire=inVehicle&&!held&&!out&&!law.arrested;
+    const inv=weapons.inventory;
+    const driveBy=canFire&&!weapons.stealth&&game?.playerInfo.canDoDriveBy!==false&&DRIVER_DRIVEBY_WEAPONS.some(id=>{
+     const ammo=inv.ammo.get(id);
+     return inv.owned.has(id)&&!!ammo&&ammo.clip+ammo.reserve>0;
+    });
+    const bikeReady=!!bike&&!bikeMount.active;
+    const sides=driveBy&&!playerPassenger&&!plane&&(bikeReady||!!driver&&driver.modelId!==432&&driver.modelId!==601);
+    const remoteTrigger=!!fleet?.remoteVehicle&&!mission?.remote.detonateDisabled;
+    const forward=canFire&&(remoteTrigger||!!plane?.armed||
+     !!fleet?.occupied&&(fleet.occupied.modelId===432||CANNON_MODELS.has(fleet.occupied.modelId))||
+     boat?.modelId===430&&!boat.gunSwitchedOff||driveBy&&(bikeReady||!!boat||!!playerPassenger?.driveBy));
+    if(plane){
+     for(let i=asked.length-1;i>=0;i--)if(asked[i]==='VEHICLE_LOOKLEFT'||asked[i]==='VEHICLE_LOOKRIGHT')asked.splice(i,1);
+    }else if(sides)asked.push('VEHICLE_LOOKLEFT','VEHICLE_LOOKRIGHT');
     const activity=!out&&!scene&&inVehicle&&worldCar?.hydraulics
      ?mission?.runtime.hasNamedThread('LOWGAME')?'lowrider':held&&game?.help.message==='S6_37'?'wager':undefined
      :undefined;
-    touch.setPassenger(!!playerPassenger);touch.setPrompts(out?[]:asked,activity,!out&&picker==='direction');
-    if(fleet)fleet.trafficScale=touchPopulation();
+    pad.setPassenger(!!playerPassenger);pad.setPrompts(out?[]:asked,activity,!out&&picker==='direction');
     const skippable=!!game&&(game.cutscene.running||game.widescreenOn&&mission!.runtime.offersSceneSkip)
      &&!iosCutsceneSkipBlocked(mission!.runtime.headName);
-    touch.setMode(scene||out?'cutscene':fleet?.controlledPlane?'aircraft':inVehicle?'vehicle':scopeControls()?'scope':sim.player.swimming?'swim':'foot');
+    pad.setMode(scene||out?'cutscene':fleet?.controlledPlane?'aircraft':inVehicle?'vehicle':scopeControls()?'scope':sim.player.swimming?'swim':'foot');
+    pad.setDriveByButtons(sides,bikeReady,lookQ,lookE,bike?.riderDriveByShotReady??carEntry.driveByShotReady,gameTimeMs);
     // Keep the selected vehicle's art through the approach. Resume the
     // on-foot search immediately on cancellation or dismount. A scripted
     // Enter prompt can force the button on but must not freeze its icon.
@@ -5839,18 +5858,21 @@ async function boot() {
     }
     const target=ride??approaching??touchEntry?.vehicle;
     const touchEnterNear=asked.includes('VEHICLE_ENTER_EXIT')||!onCall&&(!!touchCarry||inVehicle||!!sim.jetPack||!!target);
-    if(onCall)touch.setEnterArt('hud_Cellphone','End call');
+    if(onCall)pad.setEnterArt('hud_Cellphone','End call');
     else if(touchEnterNear){
-     touch.setEnterArt(enterWidgetArt(target&&{type:fleet?.vehicleIdeType(target.modelId),modelId:target.modelId,
+     pad.setEnterArt(enterWidgetArt(target&&{type:fleet?.vehicleIdeType(target.modelId),modelId:target.modelId,
       hydraulics:'hydraulics' in target&&!!target.hydraulics},!inVehicle&&!sim.jetPack,!!sim.jetPack),
       target&&!sim.jetPack?theText?.get((target instanceof WorldTrain?target.asset:target.assets).vehicle.gameName)||target.name:undefined,touchCarry);
     }
     // The Fire button is the attack widget, whose art goes by the weapon in hand (attackWidgetArt), not the HUD's icon.
-    touch.setCrouched(sim.player.crouched);
-    touch.setAttackArt(attackWidgetArt(weapons.inventory.selected));
+    pad.setCrouched(sim.player.crouched);
+    pad.setAttackArt(inVehicle?'shoot':attackWidgetArt(inv.selected));
     // Radio, while the vehicle has a radio to tune (a bicycle has none, CAERadioTrackManager's RADIO_DISABLED).
-    const loader=loaderControl();touch.setCarGunLabel(loader??'Hydraulics');
-    touch.setOffered([...offersWinch()?['winch']:[],...touchEnterNear?['enter']:[],...worldCar?.occupied&&worldCar.car.nitro.installed?['nitro']:[],...worldCar?.occupied&&(worldCar.hydraulics||loader)?['hydraulics']:[],...offersBunnyHop()?['hop']:[],...radioModel!==undefined?['radio']:[],...skippable?['skip']:[]]);
+    const loader=loaderControl();pad.setCarGunLabel(loader??'Hydraulics');
+    pad.setOffered([
+     ...forward?['vehicle-fire']:[],
+     ...canFire&&plane?.rocketsArmed&&!remoteTrigger?['rocket']:[],
+     ...offersWinch()?['winch']:[],...touchEnterNear?['enter']:[],...worldCar?.occupied&&worldCar.car.nitro.installed?['nitro']:[],...worldCar?.occupied&&(worldCar.hydraulics||loader)?['hydraulics']:[],...offersBunnyHop()?['hop']:[],...radioModel!==undefined?['radio']:[],...skippable?['skip']:[]]);
   }
   function missionCanStep(){
     return !paused&&!streamingPaused()&&!interiorTransfer&&!scriptAreaHold&&!savedTransfer&&!savedTransferInstalling&&!checkpointBuildings&&!navigation?.open&&!arsenal.open;
@@ -6145,7 +6167,7 @@ async function boot() {
       if(idle!==screenIdled){screenIdled=idle;void screenAwake.hold(!idle);}}
      const keys=!!touch&&lastKeyboardAt>Math.max(lastTouchAt,gamepad.lastUsed),bicycle=offersBunnyHop();
      if(padNames!==namingPad||flying!==namingFlying||winch!==namingWinch||loader!==namingLoader||bicycle!==namingBicycle||vehicle!==namingVehicle||jetpack!==namingJetpack||keys!==keysPlayed){
-      if(keys!==keysPlayed)touch?.setKeyboard(keys);
+      if(keys!==keysPlayed)overlay.keyboard(keys);
       namingPad=padNames;namingFlying=flying;namingWinch=winch;namingLoader=loader;namingBicycle=bicycle;namingVehicle=vehicle;namingJetpack=jetpack;keysPlayed=keys;
       setControlNaming({pad:padNames,flying,winch,loader,bicycle,vehicle,jetpack,keys});hud.refreshHelp();
      }
@@ -12418,6 +12440,7 @@ async function boot() {
   }
   frame = requestAnimationFrame(animate);
   cleanup = () => { clearScriptScenePreparation(); requestedCollision.dispose(); releaseTerrainTransfer(savedTransfer); releaseTerrainTransfer(interiorTransfer); releaseTerrainTransfer(flightTransfer); sessionCharacterChannel?.close(); disposeWater(); disposeSunTexture(); disposeObjectData?.(); disposeLighting(); characterChannel?.close();
+    overlay.dispose();
     alive = false;if(saveDialog.open)saveDialog.close(); cutscenes?.dispose();scriptText.dispose();stopFollowingTerrain(); saveProgress();window.removeEventListener('pagehide',saveProgress);for(const type of ['pointerdown','keydown','input','change','resize'] as const)window.removeEventListener(type,redrawHeld,{capture:true});canvas.removeEventListener('webglcontextrestored',redrawHeld);worldFx.dispose();breakManager.resetAll();breakPieces.dispose();weatherEffects.dispose();movingFog.dispose();birdsMesh.dispose();worldCoronas.dispose();lightPools.dispose();pickups.dispose();drops.dispose();occupants.dispose();sirens.dispose();skids.dispose();wakes.dispose();wantedHud.dispose();weaponView.dispose();weapons.dispose();arsenal.dispose();traffic?.dispose(); police?.dispose(); emergency?.dispose(); driveby?.dispose(); pedestrians?.dispose(); if(fleet)fleet.dispose();else worldCar?.dispose();staticWorld?.dispose();follower?.stop();sceneChannel?.close(); importedScene?.dispose(); cancelAnimationFrame(frame); input.dispose(); sound.dispose(); render.dispose(); sim.dispose();
     window.removeEventListener('touchstart',onTouchStart,{capture:true});window.removeEventListener('touchmove',onTouchMove,{capture:true});for(const type of ['touchend','touchcancel'] as const)window.removeEventListener(type,onTouchEnd,{capture:true});for(const type of ['keydown','mousedown'] as const)window.removeEventListener(type,onKeyOrMouse,{capture:true});upright?.removeEventListener('change',onUpright);window.removeEventListener('popstate',onPopState);document.removeEventListener('fullscreenchange',onFullscreenChange);
     document.removeEventListener('visibilitychange', onVisibility); window.removeEventListener('blur', onBlur);

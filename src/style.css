@@ -1120,3 +1120,33 @@ kbd{font:inherit}
   .prompt.load-notice:not(:empty)::after {animation:loading-glint 1.5s ease-in-out infinite alternate}
   @keyframes loading-glint {from{background-position:left}to{background-position:right}}
 }
+
+/* Keep the input switch reachable with the pad disabled and clear of both thumbs. */
+.touch-switch {
+ position:absolute;z-index:6;pointer-events:auto;touch-action:manipulation;cursor:pointer;
+ top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);
+ display:flex;gap:7px;align-items:center;justify-content:center;min-width:96px;height:32px;
+ border:1px solid #fff8;border-radius:18px;background:#080b0bd9;color:#fff;
+ box-shadow:0 2px 5px #0005;font:700 12px/1 system-ui,sans-serif;white-space:nowrap;
+}
+.touch-switch::before {content:'';width:8px;height:8px;border-radius:50%;background:#ccc}
+.touch-switch::after {content:'';position:absolute;inset:-6px 0}
+.touch-switch[aria-pressed=true] {border-color:#95d3a3;color:#c0f1c9}
+.touch-switch[aria-pressed=true]::before {background:#95d3a3}
+.touch-switch:active {background:#24402d}
+.touch-switch[hidden],.game-ui.paused .touch-switch,.game-ui:has(.touch-controls.editing) .touch-switch {display:none}
+.game-ui:has(.touch-switch:not([hidden])) :is(.help-box,.stat-update) {top:calc(max(6px,env(safe-area-inset-top)) + 42px)}
+.touch-controls:is([data-mode=foot],[data-mode=swim],[data-mode=scope]) .touch-stick-zone {
+ width:50%;top:calc(env(safe-area-inset-top) + 16%);
+}
+.touch-stick {background:#0b161e55;border:3px solid #fffb}
+.touch-stick-knob {background:#fffd;box-shadow:0 3px 10px #0007}
+.touch-button.side-fire {background:#0b161e55;border:2px solid #fffb}
+.touch-button.side-fire.on {background:#477d55bb;border-color:#affaba}
+.touch-button.side-fire .widget-art {inset:3%}
+.touch-button.enter:not([data-carry]) {box-shadow:0 0 0 2px #b4efb7,0 2px 7px #0009}
+.game-ui:has(.touch-switch:not([hidden])) .radio-name {top:calc(max(6px,env(safe-area-inset-top)) + 42px)}
+.touch .game-ui:has(.touch-switch:not([hidden])):has(.help-box:not([hidden])) .radio-name {top:calc(var(--status-bottom,76px) + 48px)}
+@media(orientation:landscape){
+ .touch-steering-choice {left:50%;transform:translateX(-50%);top:auto;bottom:max(10px,env(safe-area-inset-bottom))}
+}

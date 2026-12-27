@@ -1,3 +1,4 @@
+import {DriveByButton} from './touchOverlay';
 import {fitTouchRows,type TouchBox} from './touchRows';
 import type {Input} from './Input';
 import {gyroLook} from './gyroAim';
@@ -337,8 +338,32 @@ export class TouchControls {
  private readonly tablet=isTabletScreen();
  private safeArea?:DOMRectReadOnly;
  private offered=new Set<string>();
+ private driveByButton:DriveByButton;
+ private canShootSide=false;
+ private canShootAhead=false;
+ /** Look prompts requested by scripts remain look-only unless the driver can actually fire. */
+ setDriveByButtons(enabled:boolean,bike:boolean,left:boolean,right:boolean,ready:boolean,now:number){
+  enabled=enabled&&!this.element.hidden&&!this.editing&&!this.keyboard&&!this.grabOffered&&
+   !this.element.dataset.menu&&!this.element.dataset.activity&&!this.element.dataset.rhythm;
+  if(this.canShootAhead!==(enabled&&bike)){
+   this.driveByButton.cancel();
+   this.canShootAhead=enabled&&bike;
+  }
+  if(enabled!==this.canShootSide){
+   this.driveByButton.cancel();
+   this.canShootSide=enabled;
+   for(const {action,element} of this.context){
+    if(action!=='VEHICLE_LOOKLEFT'&&action!=='VEHICLE_LOOKRIGHT')continue;
+    this.releaseElement(element);
+    element.setAttribute('aria-label',(enabled?'Fire ':'Look ')+(action==='VEHICLE_LOOKLEFT'?'left':'right'));
+    element.classList.toggle('side-fire',enabled);
+   }
+  }
+  if(enabled)this.driveByButton.sample(left,right,ready,now);
+ }
  private abort=new AbortController();
  constructor(private readonly input:Input,parent:HTMLElement,actions:{pause:()=>void;arsenal?:()=>void;playOn?:()=>void},private settings:TouchSettings=DEFAULT_TOUCH,private readonly changeSettings:(settings:TouchSettings)=>void=()=>{}){
+  this.driveByButton=new DriveByButton(input);
   const options={signal:this.abort.signal};
   this.element.className='touch-controls';this.element.setAttribute('aria-label','Touch controls');useTouchWidgetAtlas();
   const look=document.createElement('div');look.className='touch-look';
@@ -357,6 +382,9 @@ export class TouchControls {
    button.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();capture(button,e.pointerId);
     if(this.editing){this.drag(e,spec,button);return;}
     this.buzz();if(spec.toggle){if(this.latched.has(spec.code)){this.latched.delete(spec.code);input.release(spec.code);button.classList.remove('on');}else{this.latched.add(spec.code);input.hold(spec.code);button.classList.add('on');}return;}
+    if(this.canShootAhead&&spec.className==='fire'){
+     this.driveByButton.start(e.pointerId,'forward',button);return;
+    }
     // During the chase Fire keeps the gun input only. Left Ctrl on the
     // driving pad also presses L1, which belongs to Grab on touch.
     const code=this.grabOffered&&spec.className==='fire'?'ControlRight':spec.code;
@@ -367,7 +395,10 @@ export class TouchControls {
     button.addEventListener('pointermove',e=>{const from=last.get(e.pointerId);if(!from||this.held.get(e.pointerId)?.element!==button||!spec.looksIn!.includes(this.mode??'foot'))return;
      input.lookX+=(e.clientX-from.x)*LOOK_GAIN*this.settings.lookSpeed;input.lookY+=(e.clientY-from.y)*LOOK_GAIN*this.settings.lookSpeed;last.set(e.pointerId,{x:e.clientX,y:e.clientY});input.touches++;},options);
     for(const type of POINTER_END)button.addEventListener(type,e=>{last.delete(e.pointerId);},options);}
-   if(!spec.toggle)for(const type of POINTER_END)button.addEventListener(type,e=>this.releaseButton(e.pointerId,type==='pointerup',type==='pointerup'?e.timeStamp:undefined),options);
+   if(!spec.toggle)for(const type of POINTER_END)button.addEventListener(type,e=>{
+    if(spec.className==='fire')this.driveByButton.end(e.pointerId,type==='pointerup');
+    this.releaseButton(e.pointerId,type==='pointerup',type==='pointerup'?e.timeStamp:undefined);
+   },options);
    pad.append(button);this.buttons.push({spec,element:button});
   }
   const top=document.createElement('div');top.className='touch-top';
@@ -417,12 +448,18 @@ export class TouchControls {
    else{button.textContent=label;button.className='touch-button small';if(name)button.setAttribute('aria-label',name);}
    button.addEventListener('pointerdown',e=>{
     e.preventDefault();e.stopPropagation();capture(button,e.pointerId);
+    if(this.canShootSide&&(action==='VEHICLE_LOOKLEFT'||action==='VEHICLE_LOOKRIGHT')){
+     this.driveByButton.start(e.pointerId,action==='VEHICLE_LOOKLEFT'?'KeyQ':'KeyE',button);this.buzz();return;
+    }
     // DESERT5 swaps the two course branches between PC and Android. On touch,
     // left must take the southerly first turn (counterclockwise) as the prompt says.
     const press=this.courseChoice&&code==='MenuLeft'?'MenuRight':this.courseChoice&&code==='MenuRight'?'MenuLeft':code;
     this.holdButton(e.pointerId,button,press);this.buzz();
    },options);
-   for(const type of POINTER_END)button.addEventListener(type,e=>this.releaseButton(e.pointerId,type==='pointerup'),options);
+   for(const type of POINTER_END)button.addEventListener(type,e=>{
+    this.driveByButton.end(e.pointerId,type==='pointerup');
+    this.releaseButton(e.pointerId,type==='pointerup');
+   },options);
    (widget?pad:context).append(button);this.context.push({action,element:button});
   }
   // The port's steering popup: the first time at the wheel it asks how to steer, and keeps the answer (the touch settings
@@ -475,7 +512,7 @@ export class TouchControls {
   const openArsenal=actions.arsenal;
   if(slot){let press:{id:number;x:number;at:number;timer?:number;held:boolean}|undefined;
    this.cancelWeaponPress=()=>{if(!press)return;window.clearTimeout(press.timer);press=undefined;};
-   slot.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();capture(slot,e.pointerId);
+   slot.addEventListener('pointerdown',e=>{if(this.element.hidden||this.editing)return;e.preventDefault();e.stopPropagation();capture(slot,e.pointerId);
     if(press)return;
     const p={id:e.pointerId,x:e.clientX,at:openArsenal?performance.now():0,held:false,timer:openArsenal?window.setTimeout(()=>{p.held=true;openArsenal();},ARSENAL_HOLD_MS):undefined};press=p;},options);
    slot.addEventListener('pointerup',e=>{if(press?.id!==e.pointerId)return;const p=press;press=undefined;window.clearTimeout(p.timer);
@@ -492,7 +529,7 @@ export class TouchControls {
   // Y, CONVERSATION_YES, the D-pad right the skip waits for; its help says so only the first time.
   const tripSkip=parent.querySelector<HTMLElement>('.trip-skip');
   if(tripSkip){tripSkip.setAttribute('role','button');tripSkip.setAttribute('aria-label','Trip skip');
-   tripSkip.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();capture(tripSkip,e.pointerId);this.holdButton(e.pointerId,tripSkip,'KeyY');this.buzz();},options);
+   tripSkip.addEventListener('pointerdown',e=>{if(this.element.hidden||this.editing)return;e.preventDefault();e.stopPropagation();capture(tripSkip,e.pointerId);this.holdButton(e.pointerId,tripSkip,'KeyY');this.buzz();},options);
    for(const type of POINTER_END)tripSkip.addEventListener(type,e=>this.releaseButton(e.pointerId,type==='pointerup'),options);
    tripSkip.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault();},{...options,passive:false});}
   // Keep input relative to the actual touch. CSS moves only the drawn ring
@@ -597,6 +634,9 @@ export class TouchControls {
   // Adjusting the layout, the game's mode waits until Done.
   if(this.editing){this.editing.mode=mode;return;}
   if(mode===this.mode)return;
+  if(this.mode==='vehicle'||mode==='vehicle'||this.mode==='aircraft'||mode==='aircraft'){
+   this.releaseButtonsAndStick();this.releaseLook();
+  }
   this.mode=mode;this.element.dataset.mode=mode;
   const entry=this.buttons.find(({spec})=>spec.className==='enter');
   entry?.element.setAttribute('aria-label',mode==='vehicle'||mode==='aircraft'?'Exit':'Enter');
@@ -725,6 +765,8 @@ export class TouchControls {
    if(this.editing){element.hidden=(spec.modes?!spec.modes.includes(mode):mode==='cutscene')||!!spec.steering&&spec.steering!==this.settings.steering||!!spec.carGun||!!spec.slot;continue;}
    const hidden=activity==='wager'?!['Jump','Fire','Sprint','Pause'].includes(spec.label):
     activity==='lowrider'?!['enter','hydraulics','pause'].includes(spec.className):
+    (mode==='vehicle'||mode==='aircraft')&&spec.className==='fire'&&!this.offered.has('vehicle-fire')||
+    mode==='aircraft'&&spec.className==='rocket'&&!this.offered.has('rocket')||
     scriptButtons||(spec.modes?!spec.modes.includes(mode):mode==='cutscene')||!!spec.contextual&&!this.offered.has(spec.className)||!!spec.steering&&spec.steering!==this.settings.steering||!!spec.driver&&this.passenger||!!spec.givesWayTo&&this.offered.has(spec.givesWayTo);
    if(element.hidden===hidden)continue;element.hidden=hidden;
    if(hidden){
@@ -807,6 +849,7 @@ export class TouchControls {
  }
  private releaseButtonsAndStick(){
   this.steeringPress=undefined;this.input.tilt=undefined;
+  this.driveByButton.cancel();
   this.input.cancelTouchTaps();
   for(const cancel of this.cancelSticks.values())cancel();
   this.cancelWeaponPress();
@@ -846,7 +889,8 @@ export class TouchControls {
    else if(at)portPlace(element,at);}
   const shop=fittedPad(file,'store',width,height,this.settings.buttonScale);
   for(const {element} of this.context){
-   const key=element.classList[1],at=PORT_LAYOUTS[file].vehicle[key],fit=shop.get(key);
+   const key=element.classList[1],at=PORT_LAYOUTS[file].vehicle[key];
+   const fit=shop.get(key)??(group==='vehicle'&&key.startsWith('look-')?fitted.get(key):undefined);
    if(fit)placeBox(element,fit);
    else if(at)portPlace(element,at);
   }
