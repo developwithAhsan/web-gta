@@ -94,8 +94,8 @@ function page(path,label,name,summary,body) {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${escape(name)}</title><meta name="description" content="${escape(summary)}">${top?'<meta name="keywords" content="'+escape(homepageKeywords)+'">':''}
 ${missing?'<meta name="robots" content="noindex">':`<link rel="canonical" href="${url}"><script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':graph})}</script>`}
-<meta name="theme-color" content="#101311"><link rel="icon" href="/favicon.svg">
-${top?'<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png">':''}
+<meta name="theme-color" content="#101311"><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=sa"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=sa">
+${top?'<link rel="manifest" href="/manifest.webmanifest">':''}
 ${shareTags(url,name,summary)}
 <link rel="stylesheet" href="/site/site.css"><script defer src="/site/site.js"></script></head>
 <body>${top?body:header+`<main class="article"><nav aria-label="Breadcrumb"><a href="/">Home</a> / ${label}</nav><h1>${label}</h1>${body}<a class="external" href="/">← Back to the game</a></main>`}${footer}</body></html>`
