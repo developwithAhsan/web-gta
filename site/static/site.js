@@ -6,6 +6,9 @@ if (gallery) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   let current = 0, timer, paused = reduced.matches, visible = false
   function change(step) {
+    for (const effect of gallery.querySelector('figcaption').getAnimations?.({subtree:true}) ?? []) {
+      if (effect.animationName === 'elapsed') effect.currentTime = 0
+    }
     const next = (current + step + images.length) % images.length
     images[current].setAttribute('aria-hidden','true')
     current = next
@@ -74,3 +77,26 @@ function followPrompt(){
   },1000)
 }
 followPrompt()
+
+// Keep content visible even if scripting or motion is disabled.
+if (gallery) {
+  const paintSky = () => id('about').style.setProperty('--sky','url("/site/sunset.webp")')
+  if ('IntersectionObserver' in window) {
+    const backdrop = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      paintSky()
+      backdrop.disconnect()
+    }, {rootMargin:'0px 0px 20px'})
+    backdrop.observe(id('about'))
+    const motion = matchMedia('(prefers-reduced-motion: no-preference)')
+    const reveal = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        reveal.unobserve(entry.target)
+        if (motion.matches) entry.target.classList.add('arrive')
+      }
+    }, {rootMargin:'0px 0px -22px'})
+    document.querySelectorAll('.block .tag, #about h1, #about .lead, #about .split>div, #gallery, .snippet, #faq>div:last-child, #quick .trio>div').forEach(item=>reveal.observe(item))
+  } else paintSky()
+}
+

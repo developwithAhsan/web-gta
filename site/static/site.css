@@ -128,3 +128,73 @@ footer nav a{color:#c2cbc5;display:flex;align-items:center;width:fit-content;min
 @media(max-height:520px) and (orientation:landscape){:root{--bar:44px}}
 @media(max-width:350px){.bar svg,header .push{display:none}.cta{margin-left:auto}.bar .row{gap:8px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Homepage editorial sections */
+main:has(#about){overflow:clip}
+#about{position:relative;isolation:isolate}
+#about::before{
+ content:"";position:absolute;z-index:-1;inset:0 calc(50% - 50vw) auto;height:clamp(310px,29vw,405px);
+ background:linear-gradient(0deg,#0e1210 0%,transparent 40%),
+ linear-gradient(90deg,#0e1210 39%,#0e1210cf 55%,#0e121080 72%,#0e121022 90%),
+ var(--sky,none) right 42% / max(62%,730px) auto no-repeat;
+ pointer-events:none
+}
+#about h1{letter-spacing:-.015em;text-shadow:0 2px 13px #09100c}
+#about .lead{max-width:min(61%,720px);margin-bottom:clamp(70px,8vw,116px);color:#d0d7d1}
+#about .lead strong{color:#d2f3cf}
+.block .tag{letter-spacing:2px}
+#gallery{outline:1px solid #ffffff1a;border-radius:9px;box-shadow:0 20px 48px #0005}
+#gallery figcaption{position:relative;background:linear-gradient(105deg,#212d25,#141a16)}
+#gallery figcaption::before{content:"";position:absolute;left:0;right:0;top:-3px;height:3px;background:#ffffff33}
+#gallery.moving figcaption::after{content:"";position:absolute;left:0;right:0;top:-3px;height:3px;background:var(--green);transform-origin:left;animation:elapsed 6s linear infinite}
+@keyframes elapsed{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+#embed{align-items:center}
+#embed .snippet{box-shadow:0 12px 34px #0003;border-color:#38493b}
+#embed .snippet b::before{content:"";display:inline-block;background:#adda9f;width:7px;height:7px;border-radius:50%;margin-right:9px;vertical-align:1px}
+#embed pre{color:#c5dbca;background:#101613}
+#faq summary{transition:color .2s}
+#faq summary::after{content:"+";display:grid;place-items:center;border:1px solid #35483a;border-radius:50%;width:28px;height:28px;flex:none;font:20px/1 Arial;transition:transform .24s,background .24s}
+#faq details[open] summary{color:#c2efbf}
+#faq details[open] summary::after{transform:rotate(45deg);background:var(--green);color:#0e1210}
+#faq details p{padding-right:40px}
+#quick .trio{counter-reset:step;gap:clamp(20px,3vw,48px);margin:36px 0}
+#quick .trio>div{counter-increment:step;border-top:1px solid #425047;padding-top:18px}
+#quick .trio h3{display:flex;gap:12px;align-items:center}
+#quick .trio h3::before{content:"0" counter(step);font:600 14px monospace;color:var(--green)}
+#quick .trio p{margin-bottom:0}
+#quick>a{margin-top:10px}
+#quick{border:0}
+main:has(#quick)+footer{border-top:1px solid #314637;background:linear-gradient(155deg,#152119 0%,#090d0b 50%)}
+@media(min-width:921px){
+ #faq>div:first-child{position:sticky;top:40px}
+}
+@media(max-width:920px){
+ #about::before{background-size:auto,auto,max(72%,660px) auto;background-position:center,center,right -55px center}
+ #about .lead{max-width:76%;text-shadow:0 1px 6px black}
+}
+@media(max-width:620px){
+ #about::before{height:320px;background-image:linear-gradient(0deg,#0e1210 2%,#0e1210f7 43%,#0e121078 90%),linear-gradient(90deg,#0e1210aa,transparent),var(--sky,none);background-position:center,center,65% 38%;background-size:auto,auto,cover}
+ #about .lead{max-width:100%;margin-bottom:46px}
+ #about h1{max-width:17ch}
+ #about .tag{font-size:11px;letter-spacing:1.4px}
+ #faq details p{padding-right:0}
+}
+@media(hover:hover){
+ #faq summary:hover,.block .links a:hover{color:#d9fbd2}
+ .block a svg,.social svg,#copy,figcaption button{transition:transform .22s,background .22s}
+ .block a:hover svg{transform:translate(3px,-3px)}
+ .social a:hover svg,#copy:hover{transform:translateY(-2px)}
+ #copy:active,figcaption button:active{transform:scale(.96)}
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes arrive{from{opacity:.2;transform:translateY(14px)}to{opacity:1;transform:none}}
+ @keyframes growLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+ .block .arrive:not(:focus-within){animation:arrive .55s cubic-bezier(.2,.7,.3,1) backwards}
+ .block .tag.arrive::before{transform-origin:left;animation:growLine .6s ease-out}
+ #quick .trio>.arrive:nth-child(2){animation-delay:.08s}
+ #quick .trio>.arrive:nth-child(3){animation-delay:.16s}
+ #faq details[open] p{animation:arrive .26s ease-out}
+ #status:not(:empty){animation:arrive .22s ease-out}
+}
+@media(prefers-reduced-motion:reduce){#gallery.moving figcaption::after{display:none}}
+
