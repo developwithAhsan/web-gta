@@ -728,8 +728,7 @@ kbd{font:inherit}
 #game-menu[data-title] .menu-pages :is(select,input) { accent-color: var(--gold); }
 #game-menu[data-title] .menu-pages select { background: #322834; color: #fff9e9; }
 #game-menu[data-title] .menu-message { color: white; background: #140f16da; padding: 8px 12px; }
-#game-menu[data-title] .menu-pages > div,
-.checkpoint-menu[aria-labelledby="campaign-slot-title"] {
+#game-menu[data-title] .menu-pages > div {
   --menu-accent: #ffcb56;
   background: #130f19f5;
   color: #fff9e9;
@@ -737,14 +736,117 @@ kbd{font:inherit}
   border-top: 4px solid var(--menu-accent);
   border-radius: 0;
 }
-.checkpoint-menu[aria-labelledby="campaign-slot-title"] .menu-options button {
-  background: #322834;
-  border-color: #fff2;
-  color: #fff9e9;
+/* Use the title menu's type, icons and selector in the campaign dialog.
+   Keep the native dialog, button order and slot grid intact. */
+.checkpoint-menu[aria-labelledby="campaign-slot-title"] {
+  --menu-accent: #95d3a3;
+  --ink: #030403;
+  width: min(92vw, 58rem);
+  max-height: calc(100dvh - 2 * max(8px, env(safe-area-inset-top), env(safe-area-inset-bottom)));
+  border: 0;
+  border-radius: 0;
+  padding: clamp(8px, 2dvh, 24px) clamp(12px, 3vw, 44px);
+  background: transparent;
+  text-align: center;
+  color: white;
+  text-shadow: .05em .075em var(--ink);
+  -webkit-text-stroke: .1em var(--ink);
+  paint-order: stroke fill;
 }
-.checkpoint-menu[aria-labelledby="campaign-slot-title"] .menu-options button:is(:focus,:active,:hover) {
+.checkpoint-menu[aria-labelledby="campaign-slot-title"]::backdrop {
+  background: linear-gradient(transparent 16%, #01030283 38% 64%, transparent 84%),
+    radial-gradient(ellipse at center, #020503e6 10%, #030604bf 57%, #0204039c);
+}
+#campaign-slot-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .32em;
+  font: 700 clamp(36px, min(8vw, 11dvh), 86px)/1.12 Unifraktur, serif;
+  letter-spacing: -.025em;
+  filter: drop-shadow(1px 2px 0 var(--ink));
+}
+#campaign-slot-title::before, #campaign-slot-title::after {
+  content: '';
+  width: 1.5em;
+  height: .045em;
+  background: linear-gradient(90deg, transparent, var(--menu-accent));
+}
+#campaign-slot-title::after { transform: scaleX(-1); }
+.checkpoint-menu [data-campaign-slot-description] {
+  margin: clamp(6px, 1.8dvh, 22px) auto clamp(14px, 4dvh, 44px);
+  font: 700 clamp(19px, min(3.1vw, 4.7dvh), 36px)/1.27 Unifraktur, serif;
+  color: #f4f1e5;
+  text-wrap: balance;
+}
+.checkpoint-menu[aria-labelledby="campaign-slot-title"] .menu-options:last-child {
+  justify-content: center;
+  align-items: center;
+  column-gap: clamp(32px, 6vw, 86px);
+}
+.checkpoint-menu :is([data-campaign-slot-back],[data-campaign-slot-confirm]) {
+  display: flex;
+  align-items: center;
+  position: relative;
+  gap: .44em;
+  padding: .14em .2em;
+  min-height: max(44px, 9dvh);
+  border: 0;
+  background: none;
+  font: 700 clamp(24px, min(4.5vw, 6.4dvh), 64px)/1.1 Unifraktur, serif;
+  letter-spacing: -.02em;
+  color: white;
+  text-shadow: .06em .08em var(--ink);
+  filter: drop-shadow(1px 2px 0 var(--ink));
+}
+.checkpoint-menu [data-campaign-slot-back]::before,
+.checkpoint-menu [data-campaign-slot-confirm]::before {
+  content: '';
+  flex: none;
+  width: .88em;
+  height: .88em;
+  background: url('/play/menu/mainquit.webp') center / contain no-repeat;
+}
+.checkpoint-menu [data-campaign-slot-confirm]::before {
+  background-image: url('/play/menu/mainplay.webp');
+}
+.checkpoint-menu[aria-labelledby="campaign-slot-title"] .menu-options button:is(:focus,:active) {
   color: var(--menu-accent);
-  background: #493642;
+}
+.checkpoint-menu[aria-labelledby="campaign-slot-title"] .menu-options:last-child button:focus-visible {
+  outline: none;
+}
+.checkpoint-menu[aria-labelledby="campaign-slot-title"] .menu-options:last-child button:focus::after {
+  content: '';
+  position: absolute;
+  right: 100%;
+  width: .55em;
+  height: 1em;
+  background: url('/play/menu/selector.webp') center / contain no-repeat;
+}
+@media (hover: hover) {
+  .checkpoint-menu[aria-labelledby="campaign-slot-title"] button:enabled:hover {
+    color: var(--menu-accent);
+    filter: drop-shadow(0 0 5px #95d3a34d);
+  }
+}
+.checkpoint-menu [data-campaign-slots] button:disabled { color: #a8b2a8; }
+.checkpoint-menu [data-campaign-slots] button {
+  border-radius: 0;
+  background: #080b09c9;
+  border-color: #95d3a34d;
+  color: white;
+  font: 700 clamp(18px, min(2.8vw, 3.6dvh), 30px)/1.12 Unifraktur, serif;
+}
+.checkpoint-menu [data-campaign-slots] small,
+.checkpoint-menu [data-campaign-slot-error] {
+  font-family: system-ui, sans-serif;
+  -webkit-text-stroke: 0;
+}
+@media (max-height: 460px) {
+  .checkpoint-menu:has([data-campaign-slots]:not([hidden])) #campaign-slot-title { font-size: 28px; }
+  .checkpoint-menu:has([data-campaign-slots]:not([hidden])) [data-campaign-slot-description] { margin: 3px auto 6px; font-size: 17px; }
+  .checkpoint-menu [data-campaign-slots] button { padding: 3px 6px; }
 }
 @media (orientation: portrait) {
   #game-menu[data-title] {
