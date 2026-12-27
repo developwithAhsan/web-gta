@@ -4,7 +4,7 @@ import {pages} from './articles.mjs'
 
 const read = file => readFileSync('dist/'+file,'utf8')
 const sitemap=read('sitemap.xml')
-const origin=new URL(process.env.SITE_ORIGIN || 'https://web-gta-dev.pages.dev').origin
+const origin=new URL(process.env.SITE_ORIGIN || 'https://playgtasa.cc').origin
 const paths=['/',...Object.keys(pages).map(slug=>'/'+slug+'/'),'/sitemap/']
 const titles=new Set(), descriptions=new Set()
 assert.equal([...sitemap.matchAll(/<loc>/g)].length,paths.length)
@@ -17,7 +17,24 @@ for (const path of paths) {
   assert.ok(!html.includes('/assets/game-'))
   titles.add(html.match(/<title>(.*?)<\/title>/)[1])
   descriptions.add(html.match(/name="description" content="([^"]+)"/)[1])
-  JSON.parse(html.match(/application\/ld\+json">(.+?)<\/script>/)[1])
+  const graph=JSON.parse(html.match(/application\/ld\+json">(.+?)<\/script>/)[1])['@graph']
+  assert.equal(graph.find(node=>node['@type']==='WebSite').url,origin+'/')
+  const page=graph.find(node=>node.isPartOf)
+  assert.equal(page.url,origin+path)
+  assert.equal(page.isPartOf['@id'],origin+'/#website')
+  if(path==='/'){
+    assert.equal(graph.find(node=>node['@id']===page.mainEntity['@id']).url,origin+'/')
+    assert.ok(html.includes('href="'+origin+'/embed"'))
+    assert.ok(html.includes('src=&quot;'+origin+'/embed&quot;'))
+  }else{
+    const crumbs=graph.find(node=>node['@type']==='BreadcrumbList').itemListElement
+    assert.deepEqual(crumbs.map(item=>item.item),[origin+'/',origin+path])
+  }
+  assert.ok(html.includes('property="og:url" content="'+origin+path+'"'))
+  for (const key of ['og','twitter']) {
+    assert.ok(html.includes(key+':title" content="'+html.match(/<title>(.*?)<\/title>/)[1]+'"'))
+    assert.ok(html.includes(key+':description" content="'+html.match(/name="description" content="([^"]+)"/)[1]+'"'))
+  }
   for(const [,href] of html.matchAll(/(?:href|src)="(\/[^"]*)"/g)){
     const url=new URL(href,origin)
     const local=url.pathname.slice(1)
@@ -38,6 +55,8 @@ assert.ok(existsSync('dist/site/san-andreas-share.png'))
 assert.equal(titles.size,paths.length)
 assert.equal(descriptions.size,paths.length)
 assert.ok(read('embed.html').includes('noindex'))
+assert.ok(read('embed.html').includes('property="og:url" content="'+origin+'/embed"'))
+assert.ok(!sitemap.includes(origin+'/embed'))
 assert.ok(!read('embed.html').includes('<footer>'))
 assert.ok(read('robots.txt').includes(origin+'/sitemap.xml'))
 assert.ok(read('404.html').includes('noindex'))

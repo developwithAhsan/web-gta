@@ -5,7 +5,7 @@ import {makePlayer} from './player.mjs'
 
 // Preserve the existing standalone distribution for subdirectory builds.
 if (process.env.BASE_PATH && process.env.BASE_PATH !== '/') process.exit(0)
-const origin = new URL(process.env.SITE_ORIGIN || 'https://web-gta-dev.pages.dev').origin
+const origin = new URL(process.env.SITE_ORIGIN || 'https://playgtasa.cc').origin
 const write = (path,data) => {
   mkdirSync('dist/'+path.split('/').slice(0,-1).join('/'),{recursive:true})
   writeFileSync('dist/'+path,data)
@@ -87,9 +87,11 @@ function page(path,label,name,summary,body) {
     {'@type':'WebSite','@id':origin+'/#website',name:'San Andreas Browser Player',url:origin+'/',inLanguage:'en',creator:{'@type':'Person',name:'Muhammad Ahsan',url:network.portfolio}},
     {'@type':path==='/about/'?'AboutPage':path==='/contact/'?'ContactPage':'WebPage',url,name,description:summary,isPartOf:{'@id':origin+'/#website'}}
   ]
-  if (top) graph.push({'@type':'VideoGame',name:'Grand Theft Auto: San Andreas',playMode:'https://schema.org/SinglePlayer',publisher:{'@type':'Organization',name:'Rockstar Games'}},
+  if (top) {
+    graph[1].mainEntity = {'@id':url+'#game'}
+    graph.push({'@type':'VideoGame','@id':url+'#game',name:'Grand Theft Auto: San Andreas',url,image:origin+'/site/san-andreas-share.png',playMode:'https://schema.org/SinglePlayer',publisher:{'@type':'Organization',name:'Rockstar Games'}},
     {'@type':'FAQPage','@id':url+'#faq',mainEntity:faq.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))})
-  else graph.push({'@type':'BreadcrumbList',itemListElement:['Home',label].map((item,i)=>({'@type':'ListItem',position:i+1,name:item,item:i?url:origin+'/'}))})
+  } else graph.push({'@type':'BreadcrumbList',itemListElement:['Home',label].map((item,i)=>({'@type':'ListItem',position:i+1,name:item,item:i?url:origin+'/'}))})
   return `<!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${escape(name)}</title><meta name="description" content="${escape(summary)}">${top?'<meta name="keywords" content="'+escape(homepageKeywords)+'">':''}

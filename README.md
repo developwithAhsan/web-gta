@@ -1,6 +1,6 @@
 # San Andreas browser game
 
-A single-player browser game. Start the campaign or continue from a saved checkpoint. [Play on Cloudflare Pages](https://web-gta-dev.pages.dev/) · [Upstream project](https://github.com/sir-teo/web-gta)
+A single-player browser game. Start the campaign or continue from a saved checkpoint. [Play on playgtasa.cc](https://playgtasa.cc/) · [Embed the player](https://playgtasa.cc/#embed) · [Upstream project](https://github.com/sir-teo/web-gta)
 
 **Collaborators welcome!** [Join Teo’s Browser Games on Discord](https://discord.gg/zAMzkMEWF6), then head to [#web-gta](https://discord.com/channels/1584071860339871786/1584071861824659570) to playtest missions, report bugs, or help improve the controls.
 

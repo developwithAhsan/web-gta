@@ -72,7 +72,7 @@ export function home(origin,icon,escape) {
     <section id="embed" class="block split">
       <div><div class="tag">${icon('code')} Player</div><h2>Embed on your site</h2>
       <p>Paste this code into an HTML block to show just the game. The frame scales with the width of your page. Keep the fullscreen and gamepad permissions so visitors can use them where supported.</p>
-      <a class="external" href="/embed" target="_blank" rel="noopener">${origin}/embed ${icon('arrow')}</a></div>
+      <a class="external" href="${origin}/embed" target="_blank" rel="noopener">${origin}/embed ${icon('arrow')}</a></div>
       <div class="snippet"><div class="row"><b>HTML</b><span id="status" role="status"></span><button class="push" id="copy">${icon('copy')} Copy code</button></div>
       <pre tabindex="0"><code>${escape(code)}</code></pre></div>
     </section>
