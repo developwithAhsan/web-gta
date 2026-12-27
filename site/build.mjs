@@ -1,0 +1,80 @@
+import {readFileSync,mkdirSync,writeFileSync,cpSync} from 'node:fs'
+import {pages,credit,address} from './articles.mjs'
+import {home,title,description,faq} from './home.mjs'
+import {makePlayer} from './player.mjs'
+
+// Preserve the existing standalone distribution for subdirectory builds.
+if (process.env.BASE_PATH && process.env.BASE_PATH !== '/') process.exit(0)
+const origin = new URL(process.env.SITE_ORIGIN || 'https://web-gta-dev.pages.dev').origin
+const write = (path,data) => {
+  mkdirSync('dist/'+path.split('/').slice(0,-1).join('/'),{recursive:true})
+  writeFileSync('dist/'+path,data)
+}
+const escape = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const paths = {
+  left:'m15 5-7 7 7 7',right:'m9 5 7 7-7 7',down:'M12 3v17m-7-7 7 7 7-7',pause:'M8 5v14m8-14v14',arrow:'M5 19 19 5M6 5h13v13',
+  code:'m7 6-6 6 6 6m10-12 6 6-6 6m-3-15-4 18',full:'M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5',
+  copy:'M9 9h12v12H9zM5 15H3V3h12v2',help:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 4 3q-1 0-1 2m0 3h.1',
+  pad:'M7 6h10q4 0 5 11 0 4-6-1H8q-6 5-6 1Q3 6 7 6Zm0 3v4m-2-2h4m6 1h.1M18 10h.1',
+  instagram:'M8 3h8q5 0 5 5v8q0 5-5 5H8q-5 0-5-5V8q0-5 5-5Zm8 9a4 4 0 1 1-8 0 4 4 0 0 1 8 0m1-5h.1',
+  github:'M9 22v-4q-6-1-6-7 0-2 2-4-1-2 0-4l4 2q3-1 6 0l4-2q1 2 0 4 2 2 2 4 0 6-6 7v4M9 20q-4 1-5-2l-2-1',
+  email:'M2 5h20v14H2zM2 6l10 7 10-7',portfolio:'M3 7h18v13H3zM9 7V4h6v3M3 12h18m-9 0v2'
+}
+const icon = key => `<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[key]}"/></svg>`
+const network = {instagram:'https://www.instagram.com/ahsan0world/',github:'https://github.com/developwithAhsan',portfolio:'https://muhammad-ahsan.pages.dev/',email:'mailto:'+address,code:'/#embed'}
+const socials = (n=5) => Object.entries(network).slice(0,n).map(([k,url])=>`<a aria-label="${k==='code'?'Embed':k}" href="${url}" ${url.startsWith('https')?'target="_blank" rel="noopener noreferrer"':''}>${icon(k)}</a>`).join('')
+const brand = '<a class="brand" href="/">San Andreas</a>'
+const link = k=>`<a href="/${k}/">${pages[k].label}</a>`
+const year = new Date().getUTCFullYear()
+const footer = `<footer><div class="wrap">
+  <div class="columns"><div>${brand}<p>Independent browser player and guides for GTA San Andreas.</p><span>${credit}</span></div>
+  <nav aria-label="Explore"><h3>Explore</h3><a href="/">Home</a>${['guide','requirements','troubleshooting','about'].map(link).join('')}<a href="/#embed">Embed on Your Site</a></nav>
+  <nav aria-label="Information"><h3>Information</h3>${['contact','privacy-policy','terms','disclaimer','dmca','copyright'].map(link).join('')}<a href="/sitemap/">Sitemap</a></nav>
+  <div><h3>Connect</h3><div class="row social">${socials()}</div></div></div>
+  <div class="fine">© <span id="year">${year}</span> San Andreas · Original website material only. All rights reserved.<br>Grand Theft Auto: San Andreas and its assets belong to Rockstar Games and their respective owners. This site is independent.</div>
+  <div class="tea">Made with ❤️ and one cup of tea ☕</div></div></footer>
+  <aside id="follow" hidden><button aria-label="Dismiss follow suggestion">×</button><strong>Follow the developer</strong><p>Get browser game updates from Ahsan.</p><div class="row social">${socials(2)}</div></aside>`
+const header = `<header><div class="wrap row">${brand}<a class="push" href="/">Home</a><a class="wide" href="/guide/">How to Play</a><a href="/#player" class="cta">Play now</a></div></header>`
+const routes = ['/',...Object.keys(pages).map(k=>'/'+k+'/'),'/sitemap/']
+pages.sitemap = {label:'Sitemap',title:'San Andreas Website Sitemap',description:'Find the browser game, player guides, help pages, contact information and website policies in one place.',body:`<h2>Player and guides</h2><div class="links"><a href="/">Play GTA San Andreas</a><a href="/#about">About the game and screenshots</a><a href="/#embed">Embed on your site</a><a href="/#faq">Frequently asked questions</a>${['guide','requirements','troubleshooting'].map(link).join('')}</div><h2>Website and policies</h2><div class="links">${Object.keys(pages).slice(3).map(link).join('')}</div>`}
+function page(path,label,name,summary,body) {
+  const url=origin+path, top=path==='/', missing=path==='/404.html'
+  const graph=[
+    {'@type':'WebSite','@id':origin+'/#website',name:'San Andreas Browser Player',url:origin+'/',inLanguage:'en',creator:{'@type':'Person',name:'Muhammad Ahsan',url:network.portfolio}},
+    {'@type':path==='/about/'?'AboutPage':path==='/contact/'?'ContactPage':'WebPage',url,name,description:summary,isPartOf:{'@id':origin+'/#website'}}
+  ]
+  if (top) graph.push({'@type':'VideoGame',name:'Grand Theft Auto: San Andreas',playMode:'https://schema.org/SinglePlayer',publisher:{'@type':'Organization',name:'Rockstar Games'}},
+    {'@type':'FAQPage','@id':url+'#faq',mainEntity:faq.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))})
+  else graph.push({'@type':'BreadcrumbList',itemListElement:['Home',label].map((item,i)=>({'@type':'ListItem',position:i+1,name:item,item:i?url:origin+'/'}))})
+  const image=origin+'/site/social.jpg'
+  return `<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${escape(name)}</title><meta name="description" content="${escape(summary)}">
+${missing?'<meta name="robots" content="noindex">':`<link rel="canonical" href="${url}"><script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':graph})}</script>`}
+<meta name="theme-color" content="#101311"><link rel="icon" href="/favicon.svg">
+${top?'<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png">':''}
+<meta property="og:type" content="website"><meta property="og:url" content="${url}"><meta property="og:title" content="${escape(name)}"><meta property="og:description" content="${escape(summary)}">
+<meta property="og:image" content="${image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A green lowrider overlooking Los Santos at sunset">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${image}"><meta name="twitter:title" content="${escape(name)}"><meta name="twitter:description" content="${escape(summary)}">
+<link rel="stylesheet" href="/site/site.css"><script defer src="/site/site.js"></script></head>
+<body>${top?body:header+`<main class="article"><nav aria-label="Breadcrumb"><a href="/">Home</a> / ${label}</nav><h1>${label}</h1>${body}<a class="external" href="/">← Back to the game</a></main>`}${footer}</body></html>`
+}
+cpSync('site/static','dist/site',{recursive:true})
+makePlayer(readFileSync('dist/index.html','utf8'),write)
+write('index.html',page('/','Home',title,description,home(origin,icon,escape)))
+for (const [slug,p] of Object.entries(pages)) write(slug+'/index.html',page('/'+slug+'/',p.label,p.title,p.description,p.body))
+write('404.html',page('/404.html','Page not found','404 – Page Not Found','Find your way back to the San Andreas browser game.',`<p>This address doesn’t lead to a page. Check the spelling or use the links below to get back on the road.</p><div class="links">${['guide','troubleshooting','sitemap','contact'].map(link).join('')}</div>`))
+write('robots.txt','User-agent: *\nAllow: /\nSitemap: '+origin+'/sitemap.xml\n')
+write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+routes.map(path=>'<url><loc>'+origin+path+'</loc></url>').join('\n')+'\n</urlset>')
+write('_headers',`/*
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Content-Type-Options: nosniff
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/site/*
+  Cache-Control: public, max-age=0, must-revalidate
+/embed
+  X-Robots-Tag: noindex
+${routes.map(route=>route+"\n  Content-Security-Policy: frame-ancestors 'self'").join('\n')}
+`)
+write('_redirects','/embed/ /embed 301\n')

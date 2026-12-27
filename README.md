@@ -1,6 +1,6 @@
 # San Andreas browser game
 
-A single-player browser game. Start the campaign or continue from a saved checkpoint. [Play on GitHub Pages](https://sir-teo.github.io/web-gta/)
+A single-player browser game. Start the campaign or continue from a saved checkpoint. [Play on Cloudflare Pages](https://web-gta-dev.pages.dev/) · [Upstream project](https://github.com/sir-teo/web-gta)
 
 **Collaborators welcome!** [Join Teo’s Browser Games on Discord](https://discord.gg/zAMzkMEWF6), then head to [#web-gta](https://discord.com/channels/1584071860339871786/1584071861824659570) to playtest missions, report bugs, or help improve the controls.
 
@@ -52,3 +52,14 @@ npm run test:production
 ```
 
 Browser tests use an owned development server on port 5189 by default. Set `PW_PORT` for a separate checkout, `PW_WORKERS=1` for serial runs, or `PW_CHROMIUM_EXECUTABLE` to use another Chromium installation. On a machine without a graphics card, `PW_VIEWPORT=800x500` keeps the game close to full speed; much smaller and specs that click fixed points miss the window. Specs that compare pixels need the normal size. The production smoke test checks the built game under `/web-gta/`. Test screenshots go to the ignored `artifacts/` directory.
+
+## Website integration
+
+The site and English guides are maintained by [Muhammad Ahsan](https://muhammad-ahsan.pages.dev/). The original game, artwork and marks remain the property of their respective rights holders. See [asset provenance](docs/ASSETS.md) and the existing upstream credits.
+
+Cloudflare Pages builds the main branch with `npm run build` and publishes `dist`. Use Node 22.22 or newer and install dependencies with `npm ci`. The postbuild step in `site/build.mjs` wraps the Vite output only for root builds. The original Vite dev server and subdirectory builds still serve the game directly. To inspect the whole website, build it and run `npm run preview`. Use a static host with clean HTML URLs for deployment.
+
+- The homepage frames the existing game at `/embed`. The same route works independently and accepts the original query options. The offline shell opens the game directly.
+- Edit the supporting pages in `site/articles.mjs` and the homepage in `site/home.mjs`. Local gameplay captures and font licences live in `site/static`.
+- Set `SITE_ORIGIN` to the final HTTPS origin when connecting a custom domain. Rebuild and check the canonical links, iframe, social previews and sitemap. Browser saves are tied to the previous origin and do not migrate automatically.
+- Run `node site/check.mjs` after the root build to check the published HTML and routes. Verify fullscreen, saved games, mobile rotation and the startup menu on a real device before release.
