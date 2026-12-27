@@ -94,6 +94,7 @@ function page(path,label,name,summary,body) {
   } else graph.push({'@type':'BreadcrumbList',itemListElement:['Home',label].map((item,i)=>({'@type':'ListItem',position:i+1,name:item,item:i?url:origin+'/'}))})
   return `<!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+${top?'<meta name="monetag" content="97a1c5d3a1f1d713749217923acfc8af">':''}
 <title>${escape(name)}</title><meta name="description" content="${escape(summary)}">${top?'<meta name="keywords" content="'+escape(homepageKeywords)+'">':''}
 ${missing?'<meta name="robots" content="noindex">':`<link rel="canonical" href="${url}"><script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':graph})}</script>`}
 <meta name="theme-color" content="#101311"><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=sa"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=sa">

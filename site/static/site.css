@@ -5,7 +5,7 @@
 :root{color-scheme:dark;--ink:#f6f7ef;--green:#a8e6aa;--muted:#abb6ae;--rule:#303733;--dim:#171c19;--bar:56px;scroll-padding-top:12px}
 body{margin:0;background:#0e1210;color:var(--ink);font:16px/1.72 Inter,Arial,sans-serif}
 [hidden]{display:none!important}
-::selection{background:#217a45;color:white}
+::selection{background-color:var(--green);color:#101311;text-shadow:none}
 a{color:var(--green);text-underline-offset:4px;text-decoration-thickness:1px;overflow-wrap:anywhere}
 button,a{touch-action:manipulation;transition:color .16s,background .16s}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}

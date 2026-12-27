@@ -14,6 +14,7 @@ export function makePlayer(original, write) {
   const player = html.replace('</head>', `<style>
     body:has(#orientation:not([hidden])) #app{visibility:hidden}
     body {height:100dvh}
+    ::selection{background-color:#a8e6aa;color:#101311;text-shadow:none}
     body:has(#orientation:not([hidden])),body:has(#app[hidden]) {background:#151917 url('/title-street.jpg') center/cover fixed}
     .player-note,#expand,#direct,#restore-alert {position:fixed;z-index:10000;color:#fff;background:#101813f5;border:1px solid #ffffff40;border-radius:8px;font:16px/1.5 Arial,sans-serif}
     .player-note{top:50%;left:50%;transform:translate(-50%,-50%);padding:24px;width:min(90%,430px);text-align:center;max-height:95dvh;overflow:auto}

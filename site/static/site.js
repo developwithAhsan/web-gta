@@ -1,3 +1,5 @@
+document.addEventListener('contextmenu', event => event.preventDefault(), {capture:true})
+
 const id = name => document.getElementById(name)
 id('year').textContent = new Date().getFullYear()
 const gallery = id('gallery')

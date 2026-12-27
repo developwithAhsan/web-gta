@@ -1,5 +1,7 @@
 // Run in the player document. The game owns all game UI and input bindings.
 (() => {
+  // The iframe has its own document. Keep mouse down/up available for aiming.
+  document.addEventListener('contextmenu', event => event.preventDefault(), {capture:true})
   const byId = id => document.getElementById(id)
   const rotate = matchMedia('(orientation:portrait) and (pointer:coarse)')
   const warning = byId('compat')
