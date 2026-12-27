@@ -100,14 +100,34 @@ ${missing?'<meta name="robots" content="noindex">':`<link rel="canonical" href="
 ${top?'<link rel="manifest" href="/manifest.webmanifest">':''}
 ${shareTags(url,name,summary)}
 <link rel="stylesheet" href="/site/site.css"><script defer src="/site/site.js"></script></head>
-<body>${top?body:header+`<main class="article"><nav aria-label="Breadcrumb"><a href="/">Home</a> / ${label}</nav><h1>${label}</h1>${body}<a class="external" href="/">← Back to the game</a></main>`}${footer}</body></html>`
+<body>${top?body:missing?header+body:header+`<main class="article"><nav aria-label="Breadcrumb"><a href="/">Home</a> / ${label}</nav><h1>${label}</h1>${body}<a class="external" href="/">← Back to the game</a></main>`}${footer}</body></html>`
 }
 cpSync('site/static','dist/site',{recursive:true})
 const playerTags=shareTags(origin+'/embed','GTA San Andreas Browser Player',description)
 makePlayer(readFileSync('dist/index.html','utf8').replace('</head>',playerTags+'</head>'),write)
 write('index.html',page('/','Home',title,description,home(origin,icon,escape)))
 for (const [slug,p] of Object.entries(pages)) write(slug+'/index.html',page('/'+slug+'/',p.label,p.title,p.description,p.body))
-write('404.html',page('/404.html','Page not found','404 – Page Not Found','Find your way back to the San Andreas browser game.',`<p>This address doesn’t lead to a page. Check the spelling or use the links below to get back on the road.</p><div class="links">${['guide','troubleshooting','sitemap','contact'].map(link).join('')}</div>`))
+write('404.html',page('/404.html','Page not found','404 – Page Not Found | GTA San Andreas Online','Return to the game or browse the San Andreas site map.',`
+  <main class="lost-road">
+    <div class="wrap">
+      <div>
+        <div class="lost-code">Error 404</div>
+        <h1>Page not found</h1>
+        <p>This road ends here. The link may be out of date, or the address may be misspelled.</p>
+        <div class="row"><a class="cta" href="/#player">${icon('pad')} Back to the game</a><a class="external" href="/sitemap/">Site map ${icon('right')}</a></div>
+        <p class="lost-help">Game won’t load? <a href="/troubleshooting/">Get help</a></p>
+      </div>
+      <div class="lost-map" aria-hidden="true">
+        <svg viewBox="0 0 320 320" fill="none">
+          <path d="M65 225H127L157 195V147H215V110" stroke="#07140c" stroke-width="10" stroke-linejoin="round"/>
+          <path d="M65 225H127L157 195V147H215V110" stroke="#aff3a9" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M46 210L82 225L46 240L53 225Z" fill="white" stroke="#07140c" stroke-width="3"/>
+          <path d="M215 112Q188 85 188 71A27 27 0 1 1 242 71Q242 85 215 112Z" fill="#ffd480" stroke="#09110c" stroke-width="4"/>
+          <path d="M207 66C207 54 224 55 224 65C224 72 215 71 215 77M215 85V86" stroke="#09110c" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+  </main>`))
 write('robots.txt','User-agent: *\nAllow: /\nSitemap: '+origin+'/sitemap.xml\n')
 write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+routes.map(path=>'<url><loc>'+origin+path+'</loc></url>').join('\n')+'\n</urlset>')
 write('_headers',`/*

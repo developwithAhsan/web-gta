@@ -200,3 +200,22 @@ main:has(#quick)+footer{border-top:1px solid #314637;background:linear-gradient(
 }
 @media(prefers-reduced-motion:reduce){#gallery.moving figcaption::after{display:none}}
 
+
+/* The missing-page view shares the player's map without loading the game. */
+.lost-road{background:radial-gradient(ellipse at 79% 50%,#27382d,transparent 55%),#0d1410}
+.lost-road>.wrap{display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:6%;padding-block:clamp(54px,10vw,128px)}
+.lost-code{color:var(--green);font:700 20px/1.2 Barlow,Impact,sans-serif;text-transform:uppercase;letter-spacing:.16em}
+.lost-road h1{font:700 clamp(46px,6.2vw,86px)/1.08 SA,Georgia,serif;letter-spacing:-.025em;text-shadow:3px 4px #040805}
+.lost-road p{max-width:42ch}
+.lost-road .row{gap:12px 24px;flex-wrap:wrap;margin-top:28px}
+.lost-road .cta{gap:9px;text-decoration:none;min-height:48px}
+.lost-road .lost-help{font-size:14px;margin:28px 0 0;color:var(--muted)}
+.lost-map{position:relative;width:min(94%,400px);aspect-ratio:1;justify-self:center;border-radius:50%;border:4px solid #e2e8de;background:linear-gradient(#15221b66,#091810aa),url('/play/menu/bgmap.webp') 54% 74% / 215%;box-shadow:0 0 0 8px #040805,0 18px 45px #0006}
+.lost-map::before{content:"N";position:absolute;top:0;left:50%;transform:translate(-50%,-60%);font:700 26px/1 Barlow,sans-serif;text-shadow:0 2px 4px black;background:#050b07;padding:3px 9px;border-radius:50%}
+.lost-map svg{display:block;width:100%}
+@media(max-width:720px){
+ .lost-road>.wrap{grid-template-columns:1fr;gap:30px;text-align:center;padding-block:44px}
+ .lost-map{grid-row:1;width:min(44vw,185px)}
+ .lost-road p{margin-inline:auto}
+ .lost-road .row{justify-content:center}
+}
