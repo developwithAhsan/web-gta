@@ -1026,3 +1026,97 @@ kbd{font:inherit}
 .flight-target.textured::before,.flight-target.textured::after{border:none;border-radius:0;background:currentColor;mask:var(--frame) center/contain no-repeat}
 .flight-target.textured::after{mask-image:var(--sight);transform:none}
 :is(.widescreen,.paused,.script-hud-off) .flight-target{visibility:hidden}
+
+/* Pause front end. The map, portraits, icons and lettering are the existing menu assets. */
+#game-menu:not([data-title]) {
+  --ink:#030403;
+  --accent:#95d3a3;
+  padding: max(8px,env(safe-area-inset-top)) max(5vw,env(safe-area-inset-left),env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom));
+  align-items:center;
+  background: url('/play/menu/char4.webp') 86% center / auto 95% no-repeat,
+    linear-gradient(95deg,#030504f5 0%,#080a09c9 58%,#070807ba),#070807 url('/play/menu/bgmap.webp') center 64% / cover;
+}
+#game-menu:not([data-title]) .menu {
+  --menu-accent:var(--accent);
+  width:100%; height:auto; padding:0; overflow:auto;
+}
+#game-menu:not([data-title]) .menu-overview {padding:3px 0 3px 2vw}
+#game-menu:not([data-title]) h1 {
+  color:white; font:700 clamp(34px,min(7.4vw,10.8dvh),106px)/1.1 Unifraktur,serif;
+  letter-spacing:-.03em; text-shadow:.05em .07em #000; paint-order:stroke fill; -webkit-text-stroke:.09em #000;
+}
+#game-menu:not([data-title]) .menu-actions {margin-top:clamp(8px,3.2dvh,32px);gap:0;padding-left:1.6em}
+#game-menu:not([data-title]) .menu-options {flex-direction:column;align-items:start;gap:0}
+#game-menu:not([data-title]) .menu-actions button {
+  position:relative;display:flex;align-items:center;gap:.48em;
+  min-height:max(44px,8.5dvh);padding:2px .12em;border:0;background:none;
+  color:#fff; font:700 clamp(22px,min(4.1vw,5.95dvh),58px)/1.08 Unifraktur,serif;
+  letter-spacing:-.015em;paint-order:stroke fill;-webkit-text-stroke:.11em #030403;
+  text-shadow:.05em .07em #000;touch-action:manipulation;
+}
+#game-menu:not([data-title]) .menu-actions button::before {
+  content:'';flex:none;width:.9em;height:.9em;background:var(--pause-icon,url('/play/menu/mainsettings.webp')) center/contain no-repeat;
+}
+#play {--pause-icon:url('/play/menu/mainresume.webp')}
+#menu-map {--pause-icon:url('/play/menu/bgmap.webp')}
+#menu-map::before {border:1px solid #fff;border-radius:50%}
+#controls {--pause-icon:url('/play/menu/maincontrols.webp')}
+#display {--pause-icon:url('/play/menu/maindisplay.webp')}
+#audio {--pause-icon:url('/play/menu/mainaudio.webp')}
+#game-menu:not([data-title]) .menu-actions button:is(:focus,:active,[aria-expanded=true]) {color:var(--accent);outline:none}
+#game-menu:not([data-title]) .menu-actions button:focus::after {
+  content:'';position:absolute;right:100%;width:.5em;height:1em;
+  background:url('/play/menu/selector.webp') center / contain no-repeat;
+}
+@media(hover:hover){
+  #game-menu:not([data-title]) .menu-actions button:enabled:hover {color:var(--accent)}
+}
+#game-menu .menu-pages > div {
+  background:#060907f5;border:1px solid #95d3a342;border-top:3px solid #95d3a3;
+  border-radius:0;color:#edf1e9;scrollbar-color:#95d3a3 #101813;
+}
+#game-menu .menu-pages :is(b,legend) {font:700 clamp(20px,2vw,30px)/1.2 Unifraktur,serif;color:#b4e8bd}
+#game-menu .menu-pages :is(input,select) {accent-color:#95d3a3}
+#game-menu .menu-pages :is(select,button) {background:#17241b;color:white;border-color:#698771;min-height:38px}
+#game-menu .menu-pages :focus-visible {outline:2px solid #95d3a3;outline-offset:2px}
+#game-menu .menu-pages label:focus-within {color:#b4e8bd}
+@media(orientation:landscape){
+  #game-menu:not([data-title]) .menu:has(.menu-pages > :not([hidden])) {
+    display:grid;grid-template-columns:40% minmax(0,1fr);gap:3vw;
+    grid-template-rows:minmax(0,1fr);height:100%;align-items:center;
+  }
+  #game-menu:not([data-title]) :is(.menu-overview,.menu-pages) {max-height:100%;overflow:auto;overscroll-behavior:contain}
+  #game-menu:not([data-title]) .menu-pages > div {margin:0}
+  #game-menu:not([data-title]) .menu:has(.menu-pages > :not([hidden])) h1 {font-size:min(6vw,9dvh)}
+}
+@media(max-height:360px){
+  #game-menu:not([data-title]) .menu-actions {margin-top:0}
+  #game-menu:not([data-title]) .menu-overview {padding-block:0}
+  #game-menu:not([data-title]) h1 {font-size:28px}
+}
+@media(orientation:portrait){
+  #game-menu:not([data-title]){background-size:auto 48%,cover,cover;background-position:130% 15%,center,center}
+  #game-menu:not([data-title]) .menu-overview{background:#0006}
+}
+.checkpoint-menu:is([aria-labelledby=checkpoint-title],[aria-labelledby=scene-error-title]){
+  --menu-accent:#95d3a3;background:#070a08f5;border:1px solid #95d3a344;border-top:3px solid #95d3a3;border-radius:0;
+}
+.checkpoint-menu:is([aria-labelledby=checkpoint-title],[aria-labelledby=scene-error-title]) h2 {
+  font:700 clamp(26px,5dvh,46px)/1.1 Unifraktur,serif;color:#fff;
+}
+.checkpoint-menu:is([aria-labelledby=checkpoint-title],[aria-labelledby=scene-error-title]) .menu-options button {
+  border-radius:0;background:#121b15;font:700 clamp(18px,3dvh,28px)/1.1 Unifraktur,serif;
+}
+.checkpoint-menu:is([aria-labelledby=checkpoint-title],[aria-labelledby=scene-error-title]) button:focus {color:#95d3a3;border-color:#95d3a3}
+.prompt.load-notice:not(:empty) {
+  color:white;font:700 clamp(25px,min(5vw,7dvh),64px)/1.2 Unifraktur,serif;
+  -webkit-text-stroke:.09em #030403;paint-order:stroke fill;text-shadow:.05em .07em #000;
+}
+.prompt.load-notice:not(:empty)::after {
+  content:'';display:block;width:72%;height:3px;margin:.5em auto 0;
+  background:linear-gradient(90deg,transparent,#95d3a3,transparent) center / 55% 100% no-repeat;
+}
+@media(prefers-reduced-motion:no-preference){
+  .prompt.load-notice:not(:empty)::after {animation:loading-glint 1.5s ease-in-out infinite alternate}
+  @keyframes loading-glint {from{background-position:left}to{background-position:right}}
+}

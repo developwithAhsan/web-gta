@@ -157,19 +157,56 @@ export class Hud {
         e.preventDefault();
       }
     }, { capture: true });
-    // Keep browser navigation within the menu and forward Escape to the pause handler.
+    // Navigate only the active menu. Native buttons already handle Enter and taps.
+    const controlsIn = (root: Element) => [...root.querySelectorAll<HTMLElement>(
+      'button:enabled,input:enabled,select:enabled,a[href],details > summary'
+    )].filter(el => el.tabIndex >= 0 && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
+    const move = (e: KeyboardEvent, choices: HTMLElement[]) => {
+      if (!choices.length) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const index = choices.indexOf(document.activeElement as HTMLElement);
+      const step = e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 1;
+      const next = choices[index < 0 ? 0 : (index + step + choices.length) % choices.length];
+      next.focus({preventScroll:true});
+      next.scrollIntoView({block:'nearest',inline:'nearest'});
+    };
+    const arrow = (e: KeyboardEvent) => !e.altKey && !e.ctrlKey && !e.metaKey &&
+      ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key);
+    for (const dialog of this.element.querySelectorAll<HTMLDialogElement>('dialog.checkpoint-menu')) {
+      dialog.addEventListener('keydown', e => {
+        if (dialog.open && arrow(e)) move(e,controlsIn(dialog));
+      });
+    }
+    // Leave Escape, Tab trapping and gameplay bindings in their original handlers.
     this.menu.addEventListener('keydown', e => {
       if (e.code === 'Escape') return;
       e.stopPropagation();
-      if (this.menu.hasAttribute('data-title') && (e.key === 'ArrowUp' || e.key === 'ArrowDown' ||
-          this.menu.dataset.mobileTitle === 'home' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) &&
-          (e.target === this.menuDialog || (e.target instanceof Element && e.target.closest('.menu-actions')))) {
-        const choices = [...this.menu.querySelectorAll<HTMLButtonElement>('.menu-actions button:enabled')]
-          .filter(button => button.getClientRects().length);
-        const at = choices.indexOf(document.activeElement as HTMLButtonElement);
-        const next = at < 0 ? 0 : (at + (e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 1) + choices.length) % choices.length;
+      const target = e.target;
+      if (!(target instanceof HTMLElement)) return;
+      if (e.key === 'Enter' && target.matches('input[type=checkbox]')) {
         e.preventDefault();
-        choices[next]?.focus();
+        if (!e.repeat) target.click();
+        return;
+      }
+      if (arrow(e)) {
+        const panel = target.closest<HTMLElement>('.menu-pages > div');
+        if (panel) {
+          // Left/right adjust ranges and select values. Up/down move between rows.
+          if (target.matches('select,input[type=range]') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
+          if (target === panel && (e.key === 'ArrowUp' || e.key === 'ArrowDown') &&
+              (e.key === 'ArrowDown' ? panel.scrollTop + panel.clientHeight < panel.scrollHeight - 1 : panel.scrollTop > 0)) return;
+          const opener = this.button(panel.getAttribute('aria-labelledby')!);
+          move(e,[opener,...controlsIn(panel)]);
+        } else if (target === this.menuDialog || target.closest('.menu-actions')) {
+          const panelId = target.getAttribute('aria-controls');
+          const opened = panelId && this.menu.querySelector<HTMLElement>('.menu-pages > #' + CSS.escape(panelId));
+          if (e.key === 'ArrowRight' && opened && !opened.hidden) {
+            move(e,[controlsIn(opened)[0] ?? opened]);
+          } else {
+            move(e,controlsIn(this.menu.querySelector('.menu-actions')!));
+          }
+        }
         return;
       }
       if (e.key !== 'Tab') return;
@@ -206,8 +243,12 @@ export class Hud {
       this.button(name).disabled = false;
       this.button(name).setAttribute('aria-controls', panel.id);
       this.button(name).setAttribute('aria-expanded', 'false');
-      this.button(name).onclick = () => {
+      this.button(name).onclick = event => {
         const panel = toggle(name);
+        if (!panel.hidden && event.detail === 0) {
+          const first = name === 'controls' || name === 'brief' ? panel : controlsIn(panel)[0] ?? panel;
+          first.focus({preventScroll:true});
+        }
         if (name === 'brief' && !panel.hidden) {
           panel.scrollTop = panel.scrollHeight;
           panel.scrollIntoView({ block: 'nearest' });
