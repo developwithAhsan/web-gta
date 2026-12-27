@@ -23,6 +23,9 @@ for (const path of paths) {
   assert.equal(page.url,origin+path)
   assert.equal(page.isPartOf['@id'],origin+'/#website')
   if(path==='/'){
+    assert.equal(html.match(/<h1>(.*?)<\/h1>/)[1],page.name)
+    assert.equal(html.match(/<title>(.*?)<\/title>/)[1],page.name)
+    assert.equal(html.match(/name="description" content="([^"]+)"/)[1],page.description)
     assert.equal(graph.find(node=>node['@id']===page.mainEntity['@id']).url,origin+'/')
     assert.ok(html.includes('href="'+origin+'/embed"'))
     assert.ok(html.includes('src=&quot;'+origin+'/embed&quot;'))

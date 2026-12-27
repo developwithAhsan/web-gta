@@ -1,6 +1,6 @@
 import {credit} from './articles.mjs'
 
-export const title = 'Play GTA San Andreas Online in Your Browser'
+export const title = 'Play GTA San Andreas Online | Free in Browser'
 export const description = 'Play GTA San Andreas online in your browser. Start a single-player campaign, learn PC and mobile controls, and find out how to save your progress.'
 export const faq = [
   ['Can I play GTA San Andreas online in my browser?', 'Yes. You can play Grand Theft Auto: San Andreas on this website. Scroll up to the player, wait for Start Game and choose New Game to begin. Online access here means a single-player game running in your browser.'],
@@ -13,6 +13,7 @@ export const faq = [
   ['How do I use fullscreen?', 'Choose Fullscreen below the player. Press Escape or use your device’s exit gesture to leave. If your browser limits fullscreen in a frame, open the standalone player.'],
   ['Can I change the touch controls?', 'Yes. Open Controls in the player to adjust layout and steering. If a hybrid device shows the wrong controls, save first, then use the touch override links in How to Play.'],
   ['Can I use a keyboard, mouse or controller?', 'Yes. Click inside the game first. Use WASD to move and the mouse to look around. For a compatible gamepad, connect it and press a button with the player in focus.'],
+  ['How do I use GTA San Andreas cheat codes on PC?', 'Click inside the game and type the code during gameplay with the pause menu closed. Type HESOYAM to restore health and armor and add $250,000, or type KANGAROO to jump higher. Look for the confirmation message in the game.'],
   ['Where is my progress saved?', 'Choose a slot at a save point. Return to this site in the same browser profile, then select Start Game and Load Game. A different device, address or embedded website may have separate storage.'],
   ['Will clearing site data delete my saves?', 'It can. Your browser holds local progress as well as cached files. Avoid clearing site storage or ending a private session if you need to keep a save.'],
   ['Can I join a multiplayer server?', 'No. This player runs a single-player campaign. There is no multiplayer lobby or server browser.'],
