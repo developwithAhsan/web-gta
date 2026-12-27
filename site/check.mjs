@@ -2,18 +2,34 @@ import {strict as assert} from 'node:assert'
 import {readFileSync,existsSync} from 'node:fs'
 import {pages} from './articles.mjs'
 
+// The standalone subdirectory build does not generate the website.
+if (process.env.BASE_PATH && process.env.BASE_PATH !== '/') process.exit(0)
+
 const read = file => readFileSync('dist/'+file,'utf8')
 const sitemap=read('sitemap.xml')
 const origin=new URL(process.env.SITE_ORIGIN || 'https://playgtasa.cc').origin
 const paths=['/',...Object.keys(pages).map(slug=>'/'+slug+'/'),'/sitemap/']
 const titles=new Set(), descriptions=new Set()
-assert.equal([...sitemap.matchAll(/<loc>/g)].length,paths.length)
+const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match=>match[1])
+assert.deepEqual(locations.sort(),paths.map(path=>origin+path).sort(),'Sitemap must contain each public URL exactly once')
+
+// The generated robots file has one group. Only Cloudflare utility URLs
+// may be blocked. The embed must remain crawlable for its noindex to be read.
+const robots=read('robots.txt').trim().split(/\r?\n/).map(line=>line.trim()).filter(Boolean)
+assert.deepEqual(robots.filter(line=>/^user-agent:/i.test(line)),['User-agent: *'])
+assert.deepEqual(robots.filter(line=>/^disallow:/i.test(line)),['Disallow: /cdn-cgi/'])
+assert.deepEqual(robots.filter(line=>/^sitemap:/i.test(line)),['Sitemap: '+origin+'/sitemap.xml'])
+assert.ok(robots.includes('Allow: /') && robots.includes('Allow: /cdn-cgi/scripts/'))
+const directives=read('_headers').split(/\r?\n(?=\S)/).filter(rule=>/x-robots-tag:/i.test(rule))
+assert.deepEqual(directives.map(rule=>rule.trim()),['/embed\n  X-Robots-Tag: noindex'],'Only the standalone player should have a robots header')
 for (const path of paths) {
   const html=read(path.slice(1)+'index.html')
-  assert.ok(sitemap.includes('<loc>'+origin+path+'</loc>'))
+  assert.equal([...html.matchAll(/<link\b[^>]*\brel=["']canonical["']/gi)].length,1,path+' must have one canonical URL')
   assert.ok(html.includes('rel="canonical" href="'+origin+path+'"'))
   assert.equal([...html.matchAll(/<h1>/g)].length,1)
-  assert.ok(!html.includes('noindex'))
+  for(const [tag] of html.matchAll(/<meta\b[^>]*>/gi)){
+    if(/name=["'](?:robots|googlebot)["']/i.test(tag)) assert.doesNotMatch(tag,/\b(?:noindex|none|nofollow)\b/i,path)
+  }
   assert.ok(!html.includes('/assets/game-'))
   titles.add(html.match(/<title>(.*?)<\/title>/)[1])
   descriptions.add(html.match(/name="description" content="([^"]+)"/)[1])
@@ -42,8 +58,9 @@ for (const path of paths) {
     assert.ok(html.includes(key+':title" content="'+html.match(/<title>(.*?)<\/title>/)[1]+'"'))
     assert.ok(html.includes(key+':description" content="'+html.match(/name="description" content="([^"]+)"/)[1]+'"'))
   }
-  for(const [,href] of html.matchAll(/(?:href|src)="(\/[^"]*)"/g)){
-    const url=new URL(href,origin)
+  for(const [,href] of html.matchAll(/(?:href|src)="([^"]+)"/g)){
+    const url=new URL(href,origin+path)
+    if(url.origin!==origin)continue
     const local=url.pathname.slice(1)
     const file=local==='embed'?'embed.html':local.endsWith('/') || !local?local+'index.html':local
     assert.ok(existsSync('dist/'+file),href)
@@ -65,7 +82,6 @@ assert.ok(read('embed.html').includes('noindex'))
 assert.ok(read('embed.html').includes('property="og:url" content="'+origin+'/embed"'))
 assert.ok(!sitemap.includes(origin+'/embed'))
 assert.ok(!read('embed.html').includes('<footer>'))
-assert.ok(read('robots.txt').includes(origin+'/sitemap.xml'))
 const missing=read('404.html')
 assert.ok(missing.includes('noindex') && !missing.includes('rel="canonical"'))
 assert.ok(!sitemap.includes(origin+'/404') && !missing.includes('<iframe'))

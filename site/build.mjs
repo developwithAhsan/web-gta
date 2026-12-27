@@ -128,7 +128,16 @@ write('404.html',page('/404.html','Page not found','404 – Page Not Found | GTA
       </div>
     </div>
   </main>`))
-write('robots.txt','User-agent: *\nAllow: /\nSitemap: '+origin+'/sitemap.xml\n')
+// Cloudflare's protected email links are not site pages. Keep its rendering
+// scripts and image transforms accessible while excluding utility URLs.
+write('robots.txt',`User-agent: *
+Allow: /
+Allow: /cdn-cgi/scripts/
+Allow: /cdn-cgi/image/
+Disallow: /cdn-cgi/
+
+Sitemap: ${origin}/sitemap.xml
+`)
 write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+routes.map(path=>'<url><loc>'+origin+path+'</loc></url>').join('\n')+'\n</urlset>')
 write('_headers',`/*
   Referrer-Policy: strict-origin-when-cross-origin

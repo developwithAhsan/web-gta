@@ -2,7 +2,7 @@ import {credit} from './articles.mjs'
 
 export const title = 'Play GTA San Andreas Online | Free in Browser'
 const opening = 'Play GTA San Andreas (2004) free in your browser with PC and mobile touch controls.'
-const features = 'Explore San Andreas, complete missions, and use cheat codes on PC.'
+const features = 'Explore San Andreas, complete missions, and use cheat codes.'
 export const description = opening+' '+features
 export const faq = [
   ['Can I play GTA San Andreas online in my browser?', 'Yes. You can play Grand Theft Auto: San Andreas on this website. Scroll up to the player, wait for Start Game and choose New Game to begin. Online access here means a single-player game running in your browser.'],
