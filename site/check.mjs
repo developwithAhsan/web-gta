@@ -78,6 +78,11 @@ for(const file of [...paths.map(p=>p.slice(1)+'index.html'),'embed.html','404.ht
 assert.ok(existsSync('dist/site/san-andreas-share.png'))
 assert.equal(titles.size,paths.length)
 assert.equal(descriptions.size,paths.length)
+const front=read('index.html')
+const launch=front.indexOf("document.getElementById('session').src=")
+for(const element of ['id="screen"','id="about"','id="gallery"','id="embed"','id="faq"','<footer']){
+  assert.ok(front.includes(element)&&front.indexOf(element)<launch,element+' must precede player startup')
+}
 assert.ok(read('embed.html').includes('noindex'))
 assert.ok(read('embed.html').includes('property="og:url" content="'+origin+'/embed"'))
 assert.ok(!sitemap.includes(origin+'/embed'))

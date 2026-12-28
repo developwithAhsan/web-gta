@@ -83,6 +83,8 @@ function shareTags(url,name,summary) {
 }
 function page(path,label,name,summary,body) {
   const url=origin+path, top=path==='/', missing=path==='/404.html'
+  // Parse the full article and shortcut bar before starting the WebGL frame.
+  const launch = top ? `<script>document.getElementById('session').src='/embed'+location.search</script>` : ''
   const graph=[
     {'@type':'WebSite','@id':origin+'/#website',name:'San Andreas Browser Player',url:origin+'/',inLanguage:'en',creator:{'@type':'Person',name:'Muhammad Ahsan',url:network.portfolio}},
     {'@type':path==='/about/'?'AboutPage':path==='/contact/'?'ContactPage':'WebPage',url,name,description:summary,isPartOf:{'@id':origin+'/#website'}}
@@ -101,7 +103,7 @@ ${missing?'<meta name="robots" content="noindex">':`<link rel="canonical" href="
 ${top?'<link rel="manifest" href="/manifest.webmanifest">':''}
 ${shareTags(url,name,summary)}
 <link rel="stylesheet" href="/site/site.css"><script defer src="/site/site.js"></script></head>
-<body>${top?body:missing?header+body:header+`<main class="article"><nav aria-label="Breadcrumb"><a href="/">Home</a> / ${label}</nav><h1>${label}</h1>${body}<a class="external" href="/">← Back to the game</a></main>`}${footer}</body></html>`
+<body>${top?body:missing?header+body:header+`<main class="article"><nav aria-label="Breadcrumb"><a href="/">Home</a> / ${label}</nav><h1>${label}</h1>${body}<a class="external" href="/">← Back to the game</a></main>`}${footer}${launch}</body></html>`
 }
 cpSync('site/static','dist/site',{recursive:true})
 const playerTags=shareTags(origin+'/embed','GTA San Andreas Browser Player',description)

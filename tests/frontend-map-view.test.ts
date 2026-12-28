@@ -42,3 +42,19 @@ test('opening the map centres the chase, fits distant destinations and permits a
  expect(v.toFrame(0,1).x).toBeCloseTo(0);expect(v.toFrame(0,1).y).toBeCloseTo(1);
  v.zoom(-2000);expect(v.window).toEqual({x:0,y:0,span:1});
 });
+
+test('16:9 map uses equal world distances per pixel on both axes and preserves pinch anchors',()=>{
+ const view=new FrontendMapView(16/9);
+ view.focus({x:.5,y:.5});
+ const centre=view.toMap(.5,.5);
+ expect(view.toMap(.5+100/1600,.5).x-centre.x).toBeCloseTo(view.toMap(.5,.5+100/900).y-centre.y,10);
+ const point=view.toMap(.94,.7);
+ view.follow({u:.94,v:.7,spread:80},{u:.78,v:.55,spread:60});
+ const after=view.toFrame(point.x,point.y);
+ expect(after.x).toBeCloseTo(.78,10);
+ expect(after.y).toBeCloseTo(.55,10);
+ view.zoom(-10000);
+ expect(view.toFrame(0,0).x).toBeCloseTo(350/1600);
+ expect(view.toFrame(1,1).x).toBeCloseTo(1250/1600);
+ expect(view.window.y).toBe(0);
+});

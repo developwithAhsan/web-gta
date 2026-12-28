@@ -2,6 +2,7 @@
  * (Safari on an iPhone, Chrome before fullscreen) draws less than 100vh, the height with them hidden, and the page,
  * which never scrolls, never hides them: vh would lay the HUD out for a taller screen than the one shown. */
 :root{--screen-h:100vh}@supports(height:100dvh){:root{--screen-h:100dvh}}
+@font-face{font-family:MenuSans;src:url('../site/static/barlow-condensed-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}
 @font-face{font-family:Unifraktur;src:url('/fonts/UnifrakturCook-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
 :root{font-family:Arial,Helvetica,sans-serif;color:#eee9d8;background:#151d19;font-synthesis:none}
 *{box-sizing:border-box}html,body{overscroll-behavior:none}body{margin:0;overflow:hidden}button{font:inherit}button:focus-visible{outline:2px solid #c0d394;outline-offset:7px}[hidden]{display:none!important}
@@ -36,7 +37,7 @@
 .big-message b{white-space:pre;font-family:Unifraktur,Georgia,serif;font-size:40px;color:#eee8d0;-webkit-text-stroke:3px #1d231b;paint-order:stroke fill;text-shadow:3px 3px 0 #20251c}
 .big-message span{font-weight:bold;font-size:22px;color:#eee8d0;text-shadow:2px 2px 0 #171b16}
 /* CHud::DrawAreaName: gothic, light blue, edge 2, bottom at 28 of 448 lines, right 32 of 640 columns. */
-.location{position:absolute;right:5%;bottom:6.25%;font-family:Unifraktur,Georgia,serif;font-weight:700;font-size:calc(1.25 * 16 * 1.9 / 448 * var(--hud-h,var(--screen-h)));line-height:1;color:rgb(172,203,241);-webkit-text-stroke:2px #000;paint-order:stroke fill;text-shadow:2px 2px 0 #000;white-space:nowrap;pointer-events:none}.location[hidden],.vehicle-name[hidden]{display:none}
+.location{position:absolute;right:5%;bottom:6.25%;font-family:MenuSans,Arial,sans-serif;font-weight:700;font-size:calc(1.25 * 16 * 1.9 / 448 * var(--hud-h,var(--screen-h)));line-height:1;color:rgb(172,203,241);-webkit-text-stroke:2px #000;paint-order:stroke fill;text-shadow:2px 2px 0 #000;white-space:nowrap;pointer-events:none}.location[hidden],.vehicle-name[hidden]{display:none}
 /* DisplayRadioStationName: menu font, HUD gold, edge 1, top at 22 of 448 lines. */
 .radio-name{position:absolute;left:50%;top:calc(22 / 448 * var(--screen-h));transform:translateX(-50%);font-family:'Arial Black',Arial,sans-serif;font-weight:900;font-size:calc(16 * .9 / 448 * var(--hud-h,var(--screen-h)));line-height:1;color:rgb(144,98,16);-webkit-text-stroke:1px #000;paint-order:stroke fill;text-shadow:1px 1px 0 #000;white-space:nowrap;pointer-events:none}.radio-name[hidden]{display:none}
 /* CHud::DrawVehicleName: menu font, HUD green, edge 2, top at 104 lines from the bottom. */
@@ -214,9 +215,7 @@
 /* CRadar::TransformRadarPointToScreenSpace: centred 87 across and 66 up of the 640 by 448 frame, 76 lines tall;
    the RADAR_DISC quarters rim it in black 4 wider. Kept round rather than stretched to wide screens. */
 /* CRadar's disc: centred 87/640 across and 66/448 up; 84 units across by the height, or by the width on a screen narrower than 4:3, which the original's width stretch would squeeze. */
-.native-navigation{--radar:min(calc(84 / 448 * var(--screen-h)),calc(84 / 640 * 100vw));position:absolute;left:calc(87 / 640 * 100vw - var(--radar) / 2);bottom:calc(66 / 448 * var(--screen-h) - var(--radar) / 2);pointer-events:auto}.minimap-button{display:block;padding:0;border:0;border-radius:50%;background:transparent;color:#fff;position:relative;width:var(--radar);height:var(--radar);box-sizing:border-box}.minimap-button canvas{width:100%;height:100%;border-radius:50%;display:block}.world-map-panel{position:fixed;inset:20px;z-index:30;background:#151a19f5;display:flex;align-items:center;flex-direction:column;padding:16px;color:#fff;box-shadow:0 0 0 30px #0009}.world-map-panel[hidden]{display:none}.world-map-panel canvas{width:min(calc(var(--screen-h) - 170px),calc(100vw - 80px));height:min(calc(var(--screen-h) - 170px),calc(100vw - 80px));cursor:crosshair;object-fit:contain}.map-toolbar{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:14px}.map-toolbar button{padding:7px 12px;font-size:13px}.map-status{font-size:13px;margin:10px 0}.paused .minimap-button{visibility:hidden}.radar-altimeter{position:fixed;left:calc(20 / 640 * 100vw);width:calc(10 / 640 * 100vw);bottom:calc(28 / 448 * var(--screen-h));height:calc(76 / 448 * var(--screen-h));background:rgb(10 10 10 / .39);pointer-events:none}.radar-altimeter-mark{--height:0;position:fixed;left:calc(15 / 640 * 100vw);width:calc(25 / 640 * 100vw - 5px);bottom:calc((28 + var(--height)) / 448 * var(--screen-h) - 2px);height:2px;background:rgb(200 200 200 / .78);pointer-events:none}.paused .radar-altimeter,.paused .radar-altimeter-mark{visibility:hidden}@media(max-width:650px){.map-toolbar{gap:8px}.map-toolbar span{display:none}.world-map-panel{inset:8px;padding:8px}.onboarding{max-width:calc(100vw - 165px);left:auto;right:12px;transform:none}}
-
-.map-toolbar label{font-size:13px}.map-destination{font:inherit;color:#fff;background:#253329;border:1px solid #72826e;padding:7px;max-width:210px}
+.native-navigation{--radar:min(calc(84 / 448 * var(--screen-h)),calc(84 / 640 * 100vw));position:absolute;left:calc(87 / 640 * 100vw - var(--radar) / 2);bottom:calc(66 / 448 * var(--screen-h) - var(--radar) / 2);pointer-events:auto}.minimap-button{display:block;padding:0;border:0;border-radius:50%;background:transparent;color:#fff;position:relative;width:var(--radar);height:var(--radar);box-sizing:border-box}.minimap-button canvas{width:100%;height:100%;border-radius:50%;display:block}.paused .minimap-button{visibility:hidden}.radar-altimeter{position:fixed;left:calc(20 / 640 * 100vw);width:calc(10 / 640 * 100vw);bottom:calc(28 / 448 * var(--screen-h));height:calc(76 / 448 * var(--screen-h));background:rgb(10 10 10 / .39);pointer-events:none}.radar-altimeter-mark{--height:0;position:fixed;left:calc(15 / 640 * 100vw);width:calc(25 / 640 * 100vw - 5px);bottom:calc((28 + var(--height)) / 448 * var(--screen-h) - 2px);height:2px;background:rgb(200 200 200 / .78);pointer-events:none}.paused .radar-altimeter,.paused .radar-altimeter-mark{visibility:hidden}@media(max-width:650px){.onboarding{max-width:calc(100vw - 165px);left:auto;right:12px;transform:none}}
 
 .flight-instruments { position:absolute; top:76px; left:50%; transform:translateX(-50%); max-width:min(780px,90vw); padding:9px 14px; border-radius:6px; background:#101815d9; color:#fff; font:12px/1.6 monospace; text-align:center; pointer-events:none; }
 /* Leave the clock, cash and weapon column clear on either side of the centred panel. */
@@ -225,57 +224,67 @@
 .flight-instruments[hidden] { display:none; }
 .flying .onboarding { display:none; }
 .map-aircraft { font:inherit; color:#fff; background:#253329; border:1px solid #72826e; padding:7px; }
-.world-map-panel canvas { flex-shrink:1; min-height:0; }
-.world-map-panel { visibility:visible; pointer-events:auto; }
-.world-map-panel canvas{touch-action:none}
-/* A short screen (a phone held sideways) puts the map's controls in a column beside it, the status line under them, so
-   the map takes the whole height inside the panel's insets and padding. */
-@media(max-height:500px){
- .world-map-panel{--map-side:min(calc(100dvh - 2 * max(8px,env(safe-area-inset-top),env(safe-area-inset-bottom)) - 20px),calc(100vw - 290px));inset:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));padding:10px;display:grid;grid-template-columns:minmax(150px,220px) 1fr;grid-template-rows:1fr auto;gap:6px 14px;align-items:start}
- .map-toolbar{grid-row:1;grid-column:1;flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:8px;margin:0;max-height:100%;min-height:0;overflow:auto}
- .map-toolbar label{display:flex;flex-direction:column;gap:4px}.map-toolbar .map-destination{max-width:none}
- .world-map-panel canvas{grid-row:1/3;grid-column:2;justify-self:center;align-self:center;width:var(--map-side);height:var(--map-side)}
- .map-status{grid-row:2;grid-column:1;margin:0;text-align:left;font-size:12px}
+/* The camera and canvas share one 16:9 frame. Keep the controls outside it. */
+.world-map-panel {
+  --mint:#a8e6aa;
+  --frame:min(100%,calc((100dvh - 120px) * 16 / 9));
+  position:fixed;inset:0;z-index:30;pointer-events:auto;visibility:visible;
+  display:grid;place-content:center;justify-items:center;grid-template-columns:minmax(0,1fr);
+  padding:10px max(14px,env(safe-area-inset-left),env(safe-area-inset-right));
+  background:linear-gradient(105deg,#040806f7,#0a100cee),url('/play/menu/bgmap.webp') center/cover;
+  font:600 clamp(13px,1.15vw,17px)/1.3 system-ui,sans-serif;color:#f6fff3;
+  outline:none;overflow:auto;overscroll-behavior:contain;
 }
-/* The shortest (an iPhone SE sideways): the column drops its title, which the map's own label repeats, and closes up,
-   so Close stays in view above the status line at its full height for a thumb. */
-@media(max-height:360px){
- .map-toolbar>strong{display:none}
- .map-toolbar{gap:6px}.map-toolbar label{gap:2px}
+.world-map-panel canvas {
+  width:var(--frame);height:auto;aspect-ratio:16/9;display:block;
+  cursor:crosshair;touch-action:none;box-shadow:0 0 0 2px #7ba083,0 8px 24px #0008;
 }
-/* The campaign map has one destination list and two actions. Keep all
-   three reachable when a short phone is turned upright during a pause. */
-.touch .campaign-map .map-toolbar :is(button,select){
- min-height:44px;border:1px solid var(--menu-edge);border-radius:6px;
- background:#263125;color:#edf0e6;font-size:14px;padding-inline:10px;
+.world-map-panel:focus-visible canvas {box-shadow:0 0 0 2px var(--mint),0 8px 24px #0008}
+.map-toolbar {
+  display:flex;align-items:center;gap:clamp(8px,1.2vw,20px);
+  width:max(var(--frame),min(100%,680px));margin-bottom:12px;
 }
-/* WebKit's native selector can ignore the 44px touch target. */
-.touch .campaign-map .map-toolbar select{
- appearance:none;height:44px;min-width:0;padding-right:30px;
- background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
- background-position:right 16px center,right 11px center;background-size:5px 5px;background-repeat:no-repeat;
+.map-toolbar strong {
+  margin-right:auto;white-space:nowrap;font:700 clamp(26px,3.1vw,48px)/1 Unifraktur,serif;
+  color:var(--mint);text-shadow:2px 3px #000;
 }
-.touch .campaign-map .map-toolbar .map-close{
- color:#182212;background:var(--menu-accent);font-weight:700;
+.map-toolbar label {display:flex;align-items:center;gap:9px;min-width:0}
+.map-toolbar :is(button,select) {
+  font:inherit;color:inherit;cursor:pointer;min-height:44px;min-width:0;
+  padding:6px 14px;border-radius:2px;border:1px solid #64826c;background:#112018;
 }
-@media (orientation:portrait), (max-width:479px){
- .touch .campaign-map:not([hidden]){
-  inset:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
-  padding:8px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:10px;
- }
- .touch .campaign-map :is(.map-toolbar,canvas,.map-status){
-  grid-row:auto;grid-column:1;width:100%;margin:0;
- }
- .touch .campaign-map .map-toolbar{
-  display:grid;grid-template-columns:1fr 1fr;gap:8px;
- }
- .touch .campaign-map .map-toolbar :is(strong,label){grid-column:1/-1}
- .touch .campaign-map .map-toolbar label{display:flex;flex-direction:row;align-items:center;gap:10px}
- .touch .campaign-map .map-toolbar select{min-width:0;max-width:none;flex:1}
- /* A percentage height in WebKit can cover the toolbar. Stretch only
-    within the middle grid track, leaving both rows of controls tappable. */
- .touch .campaign-map canvas{height:auto;align-self:stretch}
- .touch .campaign-map .map-status{text-align:center;line-height:1.35}
+.map-toolbar select {width:clamp(155px,17vw,260px)}
+.map-toolbar button {white-space:nowrap}
+.map-toolbar .map-close {background:var(--mint);color:#09160c;font-weight:750}
+.map-toolbar kbd {font:inherit}
+.map-toolbar :is(select,button):hover {border-color:white}
+.map-toolbar :is(select,button):focus-visible {
+  outline:3px solid #fff0aa;outline-offset:2px;color:#fff;background:#275637;
+}
+.map-status {margin:12px 0 0;font-size:clamp(12px,1.05vw,16px);color:#ddeddf;text-align:center}
+@media (orientation:landscape) and (max-height:500px), (orientation:landscape) and (max-width:760px) {
+  .world-map-panel {
+    --frame:min(100%,calc((100dvh - 28px) * 16 / 9));
+    grid-template-columns:clamp(155px,24vw,226px) minmax(0,1fr);
+    grid-template-rows:minmax(0,1fr) auto;align-items:center;gap:8px 16px;
+  }
+  .world-map-panel canvas {grid-area:1/2/3/3}
+  .map-toolbar {width:100%;margin:0;flex-direction:column;align-items:stretch;gap:7px;max-height:100%;overflow:auto;padding:5px}
+  .map-toolbar label {flex-direction:column;align-items:stretch;gap:4px}
+  .map-toolbar select {width:100%}
+  .map-toolbar :is(select,button) {padding-inline:6px}
+  .map-status {margin:0;text-align:left}
+}
+@media (orientation:landscape) and (max-height:340px) {
+  .map-toolbar strong {display:none}
+  .map-toolbar label {font-size:0}
+  .map-toolbar select {font-size:13px}
+}
+@media (orientation:portrait) {
+  .world-map-panel {--frame:100%}
+  .map-toolbar {display:grid;grid-template-columns:1fr 1fr}
+  .map-toolbar :is(strong,label) {grid-column:1/-1}
+  .map-toolbar select {flex:1}
 }
 .weapon-readout{position:absolute;right:28px;top:144px;color:#fff;font:12px/1.6 monospace;text-shadow:1px 2px 2px #000;text-align:right;max-width:310px}.weapon-readout:empty{display:none}.weapon-slot{position:relative;display:flex;flex-direction:column;align-items:center}.weapon-ammo{margin-top:1px;font:bold 13px/1 Arial,Helvetica,sans-serif;letter-spacing:.5px;color:rgb(172,203,241);-webkit-text-stroke:1px #000;paint-order:stroke fill;text-shadow:1px 1px 0 #000;white-space:nowrap}.weapon-ammo[hidden]{display:none}.weapon-crosshair{--crosshair-radius:.2;position:absolute;left:53%;top:40%;width:calc(64 * var(--crosshair-radius) * 100vw / 640);height:calc(64 * var(--crosshair-radius) * var(--screen-h) / 448);transform:translate(-50%,-50%);border:1px solid #fffc;border-radius:50%;box-shadow:0 0 1px 1px #0008;pointer-events:none}.weapon-crosshair.dot:after{content:'';position:absolute;left:calc(50% - 1px);top:calc(50% - 1px);width:2px;height:2px;background:white}.weapon-crosshair.scope{left:50%;top:50%;width:min(calc(65 * var(--screen-h) / 100),65vw);height:min(calc(65 * var(--screen-h) / 100),65vw);border:2px solid #111;box-shadow:0 0 0 100vmax #000b}.weapon-crosshair.scope:after{content:'';position:absolute;width:100%;height:1px;left:0;top:50%;background:#111}.weapon-crosshair[hidden],.arsenal[hidden]{display:none}.arsenal{position:fixed;inset:calc(6 * var(--screen-h) / 100) max(4vw,16px);z-index:40;background:#101713f5;color:#eee8d3;border:1px solid #7c8c6e;padding:28px;overflow:auto;pointer-events:auto;box-shadow:0 0 0 100vmax #0009}.arsenal header{display:flex;justify-content:space-between;align-items:center}.arsenal h2{font-size:34px;margin:4px 0}.arsenal small{letter-spacing:.2em;color:#9cb28b}.arsenal p{font:13px/1.6 sans-serif;color:#c3c9bb}.arsenal-actions{display:flex;gap:12px;margin:20px 0}.arsenal input{padding:10px;background:#242d25;color:white;border:1px solid #60735a;flex:1;min-width:0}.arsenal button{font:13px/1.4 sans-serif;padding:10px 14px;color:#eee8d3;background:#28372b;border:1px solid #57674e;cursor:pointer}.arsenal button[aria-pressed=true]{background:#637b47;color:white}.arsenal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px}.arsenal-grid h3{font:13px sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#a7bc92}.arsenal-grid button{display:block;width:100%;text-align:left;margin:5px 0}.arsenal-grid button[hidden]{display:none}.paused .weapon-crosshair,.paused .weapon-readout{display:none}
 
@@ -775,7 +784,7 @@ kbd{font:inherit}
 #campaign-slot-title::after { transform: scaleX(-1); }
 .checkpoint-menu [data-campaign-slot-description] {
   margin: clamp(6px, 1.8dvh, 22px) auto clamp(14px, 4dvh, 44px);
-  font: 700 clamp(19px, min(3.1vw, 4.7dvh), 36px)/1.27 Unifraktur, serif;
+  font: 700 clamp(19px, min(3.1vw, 4.7dvh), 36px)/1.27 MenuSans,Arial,sans-serif;
   color: #f4f1e5;
   text-wrap: balance;
 }
@@ -793,7 +802,7 @@ kbd{font:inherit}
   min-height: max(44px, 9dvh);
   border: 0;
   background: none;
-  font: 700 clamp(24px, min(4.5vw, 6.4dvh), 64px)/1.1 Unifraktur, serif;
+  font: 700 clamp(24px, min(4.5vw, 6.4dvh), 64px)/1.1 MenuSans,Arial,sans-serif;
   letter-spacing: -.02em;
   color: white;
   text-shadow: .06em .08em var(--ink);
@@ -836,7 +845,7 @@ kbd{font:inherit}
   background: #080b09c9;
   border-color: #95d3a34d;
   color: white;
-  font: 700 clamp(18px, min(2.8vw, 3.6dvh), 30px)/1.12 Unifraktur, serif;
+  font: 700 clamp(18px, min(2.8vw, 3.6dvh), 30px)/1.12 MenuSans,Arial,sans-serif;
 }
 .checkpoint-menu [data-campaign-slots] small,
 .checkpoint-menu [data-campaign-slot-error] {
@@ -919,7 +928,7 @@ kbd{font:inherit}
   margin-top: 3dvh;
 }
 #game-menu[data-mobile-title] .menu-actions button {
-  font: 700 clamp(22px,min(4.5vw,6.4dvh),68px)/1.05 Unifraktur,serif;
+  font: 700 clamp(22px,min(4.5vw,6.4dvh),68px)/1.05 MenuSans,Arial,sans-serif;
   color: white;
   min-height: max(44px,9dvh);
   letter-spacing: -.02em;
@@ -986,7 +995,7 @@ kbd{font:inherit}
   gap:0;
   transform:none;
   white-space:nowrap;
-  font:700 clamp(24px,min(7vw,6.8dvh),80px)/1.1 Unifraktur,serif;
+  font:700 clamp(24px,min(7vw,6.8dvh),80px)/1.1 MenuSans,Arial,sans-serif;
   color:transparent;
   text-shadow:none;
   -webkit-text-stroke:0;
@@ -1050,7 +1059,7 @@ kbd{font:inherit}
 #game-menu:not([data-title]) .menu-actions button {
   position:relative;display:flex;align-items:center;gap:.48em;
   min-height:max(44px,8.5dvh);padding:2px .12em;border:0;background:none;
-  color:#fff; font:700 clamp(22px,min(4.1vw,5.95dvh),58px)/1.08 Unifraktur,serif;
+  color:#fff; font:700 clamp(22px,min(4.1vw,5.95dvh),58px)/1.08 MenuSans,Arial,sans-serif;
   letter-spacing:-.015em;paint-order:stroke fill;-webkit-text-stroke:.11em #030403;
   text-shadow:.05em .07em #000;touch-action:manipulation;
 }
@@ -1075,7 +1084,7 @@ kbd{font:inherit}
   background:#060907f5;border:1px solid #95d3a342;border-top:3px solid #95d3a3;
   border-radius:0;color:#edf1e9;scrollbar-color:#95d3a3 #101813;
 }
-#game-menu .menu-pages :is(b,legend) {font:700 clamp(20px,2vw,30px)/1.2 Unifraktur,serif;color:#b4e8bd}
+#game-menu .menu-pages :is(b,legend) {font:700 clamp(20px,2vw,30px)/1.2 MenuSans,Arial,sans-serif;color:#b4e8bd}
 #game-menu .menu-pages :is(input,select) {accent-color:#95d3a3}
 #game-menu .menu-pages :is(select,button) {background:#17241b;color:white;border-color:#698771;min-height:38px}
 #game-menu .menu-pages :focus-visible {outline:2px solid #95d3a3;outline-offset:2px}
@@ -1105,11 +1114,11 @@ kbd{font:inherit}
   font:700 clamp(26px,5dvh,46px)/1.1 Unifraktur,serif;color:#fff;
 }
 .checkpoint-menu:is([aria-labelledby=checkpoint-title],[aria-labelledby=scene-error-title]) .menu-options button {
-  border-radius:0;background:#121b15;font:700 clamp(18px,3dvh,28px)/1.1 Unifraktur,serif;
+  border-radius:0;background:#121b15;font:700 clamp(18px,3dvh,28px)/1.1 MenuSans,Arial,sans-serif;
 }
 .checkpoint-menu:is([aria-labelledby=checkpoint-title],[aria-labelledby=scene-error-title]) button:focus {color:#95d3a3;border-color:#95d3a3}
 .prompt.load-notice:not(:empty) {
-  color:white;font:700 clamp(25px,min(5vw,7dvh),64px)/1.2 Unifraktur,serif;
+  color:white;font:700 clamp(25px,min(5vw,7dvh),64px)/1.2 MenuSans,Arial,sans-serif;
   -webkit-text-stroke:.09em #030403;paint-order:stroke fill;text-shadow:.05em .07em #000;
 }
 .prompt.load-notice:not(:empty)::after {

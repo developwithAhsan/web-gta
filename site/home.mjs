@@ -41,7 +41,6 @@ export function home(origin,icon,escape) {
   <main>
   <section id="player" aria-label="GTA San Andreas player">
     <iframe id="session" title="GTA San Andreas Browser Player" allow="fullscreen; gamepad; autoplay" allowfullscreen></iframe>
-    <script>document.getElementById('session').src='/embed'+location.search</script>
     <noscript><p>Enable JavaScript to play. You can still read the guide below.</p></noscript>
   </section>
   <nav class="bar" aria-label="Player shortcuts"><div class="wrap row">

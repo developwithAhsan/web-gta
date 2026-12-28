@@ -69,6 +69,23 @@
   byId('close-alert').onclick = () => { warning.hidden = true; byId('restore-alert').hidden = false }
   byId('restore-alert').onclick = () => { warning.hidden = false; byId('restore-alert').hidden = true }
   if (inHome) {
+    // On a fresh visit keyboard focus is in the parent, outside the iframe.
+    // Only claim menu input while the title is visible at the top of the page.
+    const focusTitle = event => {
+      if (event.defaultPrevented || event.repeat || event.ctrlKey || event.altKey || event.metaKey ||
+          event.target !== parent.document.body || parent.scrollY > 1 ||
+          menu.dataset.mobileTitle !== 'home' || menu.hasAttribute('data-boot') ||
+          !play.getClientRects().length || play.disabled || parent.getSelection()?.toString()) return
+      if (!['Enter','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)) return
+      event.preventDefault()
+      const buttons = [...menu.querySelectorAll('.menu-actions button:enabled')].filter(b => b.getClientRects().length)
+      const step = event.key === 'ArrowUp' || event.key === 'ArrowLeft' ? -1 : 1
+      const target = event.key === 'Enter' ? play : buttons[(buttons.indexOf(play)+step+buttons.length)%buttons.length]
+      target.focus({preventScroll:true})
+      if (event.key === 'Enter') play.click()
+    }
+    parent.addEventListener('keydown',focusTitle)
+    window.addEventListener('pagehide',()=>parent.removeEventListener('keydown',focusTitle))
     // Allow a wheel or a swipe on the title backdrop to reach the article.
     // Once play begins, leave movement, zoom and weapon selection to the game.
     const canScroll = target => !document.fullscreenElement && !parent.document.fullscreenElement &&

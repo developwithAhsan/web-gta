@@ -96,7 +96,7 @@ export class NativeMap {
 
  /** hud.txd's RADAR_DISC (tinted black once) and blip sprites, when loaded. */
  private sprites:{disc?:HTMLCanvasElement;north?:HTMLImageElement;centre?:HTMLImageElement;waypoint?:HTMLImageElement;ring?:HTMLImageElement;mapHere?:HTMLImageElement}={};
- /** DrawYouAreHereSprite's blink, and the mouse over the frontend map (0-1 across the drawn square) for its ruler. */
+ /** DrawYouAreHereSprite's blink, and the mouse over the frontend map (0-1 across the viewport) for its ruler. */
  private hereTimer=0;private hereShown=true;private pointer?:{x:number;y:number;held:boolean};
  private readonly resetGesture:()=>void;
  /** The script's sprite blips (the INITIAL mission's) and their sprites by eRadarSprite. */
@@ -126,7 +126,7 @@ export class NativeMap {
   this.panel.hidden=true;
   this.panel.tabIndex=-1;
   this.panel.setAttribute('aria-label','San Andreas map');
-  this.panel.innerHTML=`<div class="map-toolbar"><strong>San Andreas</strong><label>Destination <select class="map-destination" aria-label="Map destination"><option value="">Choose a place</option><option value="grove">Grove Street</option><option value="meadows">Verdant Meadows airfield</option><option value="ls-airport">Los Santos airport</option><option value="sf-airport">San Fierro airport</option><option value="lv-airport">Las Venturas airport</option></select></label>${flightControls}<button class="map-clear">Clear waypoint</button><button class="map-close">Close <kbd>[M]</kbd></button></div><canvas width="1200" height="1200" aria-label="Full San Andreas map; click to set a waypoint"></canvas><p class="map-status" role="status">Loading map…</p>`;
+  this.panel.innerHTML=`<div class="map-toolbar"><strong>San Andreas</strong><label>Destination <select class="map-destination" aria-label="Map destination"><option value="">Choose a place</option><option value="grove">Grove Street</option><option value="meadows">Verdant Meadows airfield</option><option value="ls-airport">Los Santos airport</option><option value="sf-airport">San Fierro airport</option><option value="lv-airport">Las Venturas airport</option></select></label>${flightControls}<button class="map-clear">Clear waypoint</button><button class="map-close">Close <kbd>[M]</kbd></button></div><canvas width="1600" height="900" aria-label="Full San Andreas map; click to set a waypoint"></canvas><p class="map-status" role="status">Loading map…</p>`;
   container.append(this.element,this.panel);
   this.altimeter.className='radar-altimeter';this.altimeterMark.className='radar-altimeter-mark';this.altimeter.hidden=this.altimeterMark.hidden=true;this.element.append(this.altimeter,this.altimeterMark);
   this.radarButton=this.element.querySelector('.minimap-button')!;this.mini=this.radarButton.querySelector('canvas')!;
@@ -134,54 +134,79 @@ export class NativeMap {
   this.status=this.panel.querySelector('.map-status')!;
   this.radarButton.onclick=()=>this.toggle();
   this.panel.querySelector<HTMLButtonElement>('.map-close')!.onclick=()=>this.toggle(false);
+  // The map owns the arrows until the player moves focus to the toolbar.
+  const toolbar=this.panel.querySelector<HTMLElement>('.map-toolbar')!;
+  toolbar.addEventListener('focusin',()=>this.mapKeys.clear());
   // Tab and Shift+Tab stay among the open map's controls, wrapping round; M closes it from any but a list.
   this.panel.addEventListener('keydown',e=>{
    // The game's keydown skips a focused control, and M stops here: those letters still go to the cheat string.
    const target=e.target as HTMLElement,letter=/^Key([A-Z])$/.exec(e.code)?.[1];
    if(letter&&!e.repeat&&!target.closest('select')&&(e.code==='KeyM'||target.closest('input, button')))this.onLetter?.(letter);
    if(e.code==='KeyM'&&!target.closest('select')){e.preventDefault();e.stopPropagation();if(!e.repeat)this.toggle(false);return;}
-   // The frontend map's keys: PgUp/PgDn zoom and the arrows pan while held; Home centres on CJ (the map's opening view).
-   if(['PageUp','PageDown','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)&&!target.closest('select')){e.preventDefault();this.mapKeys.add(e.code);this.mapKeyTick=0;this.stepMapKeys();this.draw();return;}
-   if(e.code==='Home'&&!target.closest('select')){e.preventDefault();this.view.focus(this.mapCentre());this.draw();return;}
-   if(e.code!=='Tab')return;e.stopPropagation();
-   const controls=[...this.panel.querySelectorAll<HTMLElement>('select,button')].filter(c=>!(c as HTMLButtonElement).disabled),at=controls.indexOf(document.activeElement as HTMLElement);
-   if(e.shiftKey&&at<=0){e.preventDefault();controls[controls.length-1]?.focus();}else if(!e.shiftKey&&(at<0||at===controls.length-1)){e.preventDefault();controls[0]?.focus();}
+   if(e.altKey||e.metaKey||e.ctrlKey)return;
+   const controls=[...toolbar.querySelectorAll<HTMLButtonElement|HTMLSelectElement>('select:enabled,button:enabled')];
+   const onBar=toolbar.contains(target);
+   if(e.key==='Escape'){
+    e.preventDefault();e.stopPropagation();
+    if(!e.repeat)this.toggle(false);
+    return;
+   }
+   if(e.key==='Tab'||(!onBar&&e.key==='Enter')){
+    e.preventDefault();e.stopPropagation();
+    const items:HTMLElement[]=[this.panel,...controls];
+    items[(items.indexOf(target)+(e.shiftKey?-1:1)+items.length)%items.length].focus({preventScroll:true});
+    return;
+   }
+   if(onBar&&e.key.startsWith('Arrow')){
+    // Native destination lists use up/down to change the selected place.
+    if(target.matches('select')&&(e.key==='ArrowUp'||e.key==='ArrowDown'))return;
+    e.preventDefault();e.stopPropagation();
+    const direction=e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:1;
+    const at=controls.findIndex(c=>c===target);
+    controls[(at+direction+controls.length)%controls.length]?.focus();
+    return;
+   }
+   if(onBar)return;
+   if(['PageUp','PageDown','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)){
+    e.preventDefault();e.stopPropagation();this.mapKeys.add(e.code);this.mapKeyTick=0;this.stepMapKeys();this.draw();return;
+   }
+   if(e.code==='Home'){e.preventDefault();e.stopPropagation();this.view.focus(this.mapCentre());this.draw();}
   });
   this.panel.addEventListener('keyup',e=>{this.mapKeys.delete(e.code);});
+  this.panel.addEventListener('focusout',()=>this.mapKeys.clear());
   // CPad::IsMouseWheelUp zooms in, down zooms out, 28 lines a notch; a sideways scroll does nothing.
   this.full.addEventListener('wheel',e=>{e.preventDefault();if(e.deltaY===0)return;this.view.zoom(e.deltaY<0?FRONTEND_MAP_WHEEL_STEP:-FRONTEND_MAP_WHEEL_STEP);this.requestDraw();},{passive:false});
   // One finger pans and two pinch. A single finger released in place sets a waypoint, even when the browser
   // generates no click after a touch gesture.
-  const fingers=new Map<number,{x:number;y:number}>();let travel=0,dragged=false,mousePress=false;
+  const fingers=new Map<number,{x:number;y:number}>();let travel=0,dragged=false;
   this.resetGesture=()=>{
    // Closing via a second touch or key can hide the canvas before pointerup.
    fingers.clear();
-   mousePress=false;
    this.pointer=undefined;
   };
   const setWaypoint=(x:number,y:number)=>{
    this.panel.focus({preventScroll:true});
-   const r=this.full.getBoundingClientRect(),side=Math.min(r.width,r.height);
-   if(!side)return;
-   // A narrow panel can letterbox the map. Only the drawn square accepts a waypoint.
-   const u=(x-r.left-(r.width-side)/2)/side,v=(y-r.top-(r.height-side)/2)/side;
-   if(u<0||u>1||v<0||v>1)return;
+   const r=this.full.getBoundingClientRect();
+   if(!r.width||!r.height)return;
+   const u=(x-r.left)/r.width,v=(y-r.top)/r.height;
+   const m=this.view.toMap(u,v);
+   if(u<0||u>1||v<0||v>1||m.x<0||m.x>1||m.y<0||m.y>1)return;
    this.notice=undefined;
    this.panel.querySelector<HTMLSelectElement>('.map-destination')!.value='';
-   const m=this.view.toMap(u,v);this.waypoint=mapToWorld(m.x,m.y);this.draw();
+   this.waypoint=mapToWorld(m.x,m.y);this.draw();
   };
   const gesture=()=>{const ps=[...fingers.values()],n=ps.length||1;return {x:ps.reduce((t,p)=>t+p.x,0)/n,y:ps.reduce((t,p)=>t+p.y,0)/n,spread:ps.length>1?Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y):0};};
   this.full.addEventListener('pointerdown',e=>{
-   mousePress=e.pointerType!=='touch'&&e.button===0;
-   if(e.pointerType!=='touch')return;
+   if(e.button!==0)return;
+   this.panel.focus({preventScroll:true});
    try{this.full.setPointerCapture(e.pointerId);}catch{/* the pointer is already gone */}
    if(!fingers.size){travel=0;dragged=false;}
    fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(fingers.size>1)dragged=true;
   });
   this.full.addEventListener('pointermove',e=>{
    const last=fingers.get(e.pointerId);if(!last)return;
-   const r=this.full.getBoundingClientRect(),side=Math.min(r.width,r.height);if(!side)return;
-   const u=(x:number)=>(x-r.left-(r.width-side)/2)/side,v=(y:number)=>(y-r.top-(r.height-side)/2)/side;
+   const r=this.full.getBoundingClientRect();if(!r.width||!r.height)return;
+   const u=(x:number)=>(x-r.left)/r.width,v=(y:number)=>(y-r.top)/r.height;
    const a=gesture();travel+=Math.hypot(e.clientX-last.x,e.clientY-last.y);fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});const b=gesture();
    if(travel>10)dragged=true;
    this.view.follow({u:u(a.x),v:v(a.y),spread:a.spread},{u:u(b.x),v:v(b.y),spread:b.spread});
@@ -190,21 +215,17 @@ export class NativeMap {
   this.full.addEventListener('pointerup',e=>{
    if(fingers.delete(e.pointerId)&&!dragged)setWaypoint(e.clientX,e.clientY);
   });
-  const cancel=(e:PointerEvent)=>{fingers.delete(e.pointerId);mousePress=false;};
+  const cancel=(e:PointerEvent)=>{fingers.delete(e.pointerId);dragged=true;};
   this.full.addEventListener('pointercancel',cancel);
   this.full.addEventListener('lostpointercapture',e=>{fingers.delete(e.pointerId);});
   this.panel.querySelector<HTMLButtonElement>('.map-clear')!.onclick=()=>{this.notice=undefined;this.waypoint=undefined;this.panel.querySelector<HTMLSelectElement>('.map-destination')!.value='';this.draw();};
-  this.panel.querySelector<HTMLSelectElement>('.map-destination')!.onchange=e=>{const places:Record<string,{x:number;z:number}>={grove:{x:2495,z:1687},meadows:{x:400,z:-2500},'ls-airport':{x:1685,z:2420},'sf-airport':{x:-1330,z:240},'lv-airport':{x:1450,z:-1450}};const destination=places[(e.target as HTMLSelectElement).value];if(destination){this.notice=undefined;this.waypoint={...destination};this.view.focus(this.mapCentre(),worldToMap(destination.x,destination.z));this.draw();}this.panel.focus({preventScroll:true});};
+  this.panel.querySelector<HTMLSelectElement>('.map-destination')!.onchange=e=>{const places:Record<string,{x:number;z:number}>={grove:{x:2495,z:1687},meadows:{x:400,z:-2500},'ls-airport':{x:1685,z:2420},'sf-airport':{x:-1330,z:240},'lv-airport':{x:1450,z:-1450}};const destination=places[(e.target as HTMLSelectElement).value];if(destination){this.notice=undefined;this.waypoint={...destination};this.view.focus(this.mapCentre(),worldToMap(destination.x,destination.z));this.draw();}};
   if(import.meta.env.DEV&&directPlay){
    const fly=this.panel.querySelector<HTMLButtonElement>('.map-fly')!;
    fly.onclick=async()=>{if(!this.onFly)return;fly.disabled=true;try{await this.onFly(Number(this.panel.querySelector<HTMLSelectElement>('.map-aircraft')!.value));}catch(error){this.notice=error instanceof Error?error.message:String(error);this.draw();}finally{fly.disabled=false;}};
   }
-  const track=(e:MouseEvent)=>{const r=this.full.getBoundingClientRect(),side=Math.min(r.width,r.height),u=(e.clientX-r.left-(r.width-side)/2)/side,v=(e.clientY-r.top-(r.height-side)/2)/side;this.pointer=u>=0&&u<=1&&v>=0&&v<=1?{x:u,y:v,held:(e.buttons&1)!==0}:undefined;this.requestDraw();};
+  const track=(e:MouseEvent)=>{const r=this.full.getBoundingClientRect(),u=(e.clientX-r.left)/r.width,v=(e.clientY-r.top)/r.height;this.pointer=u>=0&&u<=1&&v>=0&&v<=1?{x:u,y:v,held:(e.buttons&1)!==0}:undefined;this.requestDraw();};
   this.full.addEventListener('mousemove',track);this.full.addEventListener('mousedown',track);this.full.addEventListener('mouseup',track);this.full.addEventListener('mouseleave',()=>{this.pointer=undefined;this.requestDraw();});
-  this.full.onclick=e=>{
-   if(!mousePress)return;
-   mousePress=false;setWaypoint(e.clientX,e.clientY);
-  };
   this.image.onload=()=>{this.loaded=true;this.draw();};this.image.onerror=()=>{this.status.textContent='Map image could not load. Reload to retry.';};
   // The radar is first drawn when play starts: fetch it once the menu is ready. A low priority alone still shared a
   // phone's connection with the start package the menu waits on (0.7 MB beside its 7.8).
@@ -280,7 +301,7 @@ export class NativeMap {
   if(zones&&zones.revealed<80){c.fillStyle='rgba(111,137,170,0.784)';const cell=scale/ZONE_SQUARES;for(let x=0;x<ZONE_SQUARES;x++)for(let y=0;y<ZONE_SQUARES;y++)if(!zones.visited[x*ZONE_SQUARES+y])c.fillRect(x*cell-ox*scale,y*cell-oy*scale,cell,cell);}
   if(this.hideMapBlips)return;
   const revealed=(x:number,z:number,shortRange?:boolean)=>!zones||zones.blipRevealed(x,-z,!!shortRange);
-  const box=elementSize(this.full),shown=Math.min(box.width,box.height)||w,u=(innerHeight/448)*(w/shown),at=(x:number,z:number)=>{const m=worldToMap(x,z);return {x:(m.x-ox)*scale,y:(m.y-oy)*scale};};
+  const box=elementSize(this.full),shown=box.width||w,u=(innerHeight/448)*(w/shown),at=(x:number,z:number)=>{const m=worldToMap(x,z);return {x:(m.x-ox)*scale,y:(m.y-oy)*scale};};
   const trace=(blip:LiveBlip)=>{
    const point=blip.street??blip;
    const q=at(point.x,point.z),dz=point.dz??0,colour=blip.colour??'#fff';
@@ -300,7 +321,7 @@ export class NativeMap {
   if(rider)return ()=>trace(rider);
  }
  /** The full map's zoom and pan, and the zoom and pan keys held on it. */
- private readonly view=new FrontendMapView();private readonly mapKeys=new Set<string>();private mapKeyTick=0;
+ private readonly view=new FrontendMapView(16/9);private readonly mapKeys=new Set<string>();private mapKeyTick=0;
  /** The frontend's map keys, one step per FRONTEND_MAP_TICK_MS while held: PgUp/PgDn zoom, the arrows pan. */
  private stepMapKeys(){
   // The map is redrawn at the menu's 10 fps, so the steps due since the last are taken together (the original's
@@ -320,18 +341,18 @@ export class NativeMap {
    const street=this.streetPosition,p=this.mapCentre();
    if(this.loaded){
     const distance=this.waypoint?Math.hypot(this.waypoint.x-street.x,this.waypoint.z-street.z):undefined;
-    const status=this.notice??(distance===undefined?(document.documentElement.classList.contains('touch')?'North is up · Pinch zooms · Drag pans · Tap to set a destination.':'North is up · Wheel or PgUp/PgDn zooms · Arrows pan · Home finds CJ · Click to set a destination.'):`Waypoint ${Math.round(distance)} m away · straight-line distance`);
+    const status=this.notice??(distance===undefined?(document.documentElement.classList.contains('touch')?'North is up · Pinch to zoom · Drag to pan · Tap to mark':'North is up · Arrows pan · PgUp/PgDn zoom · Home centres · Tab controls · Click to mark'):`Waypoint ${Math.round(distance)} m away · straight-line distance`);
     if(this.status.textContent!==status)this.status.textContent=status;
    }
-   const {x:ox,y:oy,span}=this.view.window,c=this.full.getContext('2d')!,w=this.full.width,scale=w/span;
-   c.clearRect(0,0,w,w);c.fillStyle='#79aabd';c.fillRect(0,0,w,w);
+   const {x:ox,y:oy,span}=this.view.window,c=this.full.getContext('2d')!,w=this.full.width,h=this.full.height,scale=h/span;
+   c.clearRect(0,0,w,h);c.fillStyle='#79aabd';c.fillRect(0,0,w,h);
    if(this.loaded)c.drawImage(this.image,-ox*scale,-oy*scale,scale,scale);
    for(const o of this.zoneOverlays){const a=worldToMap(o.x1,o.z1),b=worldToMap(o.x2,o.z2);c.fillStyle=o.colour;c.fillRect((a.x-ox)*scale,(a.y-oy)*scale,(b.x-a.x)*scale,(b.y-a.y)*scale);}
    const drawRider=this.drawMapBlips(c,w,ox,oy,scale);
    const px=(p.x-ox)*scale,py=(p.y-oy)*scale;
    // The frontend map has no north blip and no line to the waypoint: the waypoint's own sprite at its spot, drawn
    // after the other blips, and the player as DrawYouAreHereSprite (below).
-   const box=elementSize(this.full),shown=Math.min(box.width,box.height)||w,u=(innerHeight/448)*(w/shown);
+   const box=elementSize(this.full),shown=box.width||w,u=(innerHeight/448)*(w/shown);
    if(this.waypoint){const target=worldToMap(this.waypoint.x,this.waypoint.z),tx=(target.x-ox)*scale,ty=(target.y-oy)*scale;
     if(this.sprites.waypoint)c.drawImage(this.sprites.waypoint,tx-8*u,ty-8*u,16*u,16*u);
     else{c.fillStyle='#f765ce';c.strokeStyle='#1a1321';c.lineWidth=3;c.beginPath();c.arc(tx,ty,8*u,0,Math.PI*2);c.fill();c.stroke();}}
@@ -346,15 +367,15 @@ export class NativeMap {
     else{const s=13;c.save();c.translate(hx,hy);c.rotate(-this.heading);c.beginPath();c.moveTo(0,s);c.lineTo(-s*.7,-s*.8);c.lineTo(0,-s*.4);c.lineTo(s*.7,-s*.8);c.closePath();c.fillStyle='white';c.strokeStyle='#111';c.lineWidth=3;c.fill();c.stroke();c.restore();}
    }
    // The map ruler: two gold lines across the map through the mouse, while no button is held.
-   if(this.pointer&&!this.pointer.held){c.fillStyle='rgb(144,98,16)';const t=Math.max(1,(w/shown));c.fillRect(this.pointer.x*w-t,0,2*t,w);c.fillRect(0,this.pointer.y*w-t,w,2*t);}
+   if(this.pointer&&!this.pointer.held){c.fillStyle='rgb(144,98,16)';const t=Math.max(1,(w/shown));c.fillRect(this.pointer.x*w-t,0,2*t,h);c.fillRect(0,this.pointer.y*h-t,w,2*t);}
    // CPlaceName::GetForMap under the mouse, once its square is explored (or 80 are) and while no button is held:
    // pricedown at 0.8, light gray with a black edge, right-aligned 30 lines in from the map's right and bottom.
    if(this.pointer&&!this.pointer.held&&this.placeAt){
     const pm=this.view.toMap(this.pointer.x,this.pointer.y),at=mapToWorld(pm.x,pm.y),zones=this.zones;
-    if(!zones||zones.revealed>=80||zones.wasVisited(at.x,-at.z)){
+    if(pm.x>=0&&pm.x<=1&&(!zones||zones.revealed>=80||zones.wasVisited(at.x,-at.z))){
      const name=this.placeAt(at.x,-at.z);
      if(name){const size=16*u;c.save();c.font=`400 ${size.toFixed(1)}px Impact,'Arial Narrow',sans-serif`;c.textAlign='right';c.textBaseline='top';c.lineJoin='round';
-      c.lineWidth=4*u;c.strokeStyle='#000';c.strokeText(name,w-30*u,w-30*u);c.fillStyle='rgb(225,225,225)';c.fillText(name,w-30*u,w-30*u);c.restore();}
+      c.lineWidth=4*u;c.strokeStyle='#000';c.strokeText(name,w-30*u,h-30*u);c.fillStyle='rgb(225,225,225)';c.fillText(name,w-30*u,h-30*u);c.restore();}
     }
    }
   };
