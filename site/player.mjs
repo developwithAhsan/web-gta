@@ -1,11 +1,11 @@
-import {readFileSync} from 'node:fs'
+import {readFileSync,readdirSync} from 'node:fs'
 import {serviceWorkerSource, shellVersion} from '../scripts/serviceWorker.mjs'
 
 // Keep the Vite game entry, assets and inline start-package code in one document.
 export function makePlayer(original, write) {
   const title = '<title>GTA San Andreas Browser Player</title><meta name="robots" content="noindex,follow">'
   const elements = []
-  const html = original.replace('<title>San Andreas</title>', title)
+  const html = original.replace('<div id="game-menu"', '<div id="game-menu" data-boot').replace('<title>San Andreas</title>', title)
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>|<link rel="(?:modulepreload|preload)"[^>]*>/g, tag => {
       elements.push(tag)
       return ''
@@ -24,6 +24,7 @@ export function makePlayer(original, write) {
     #restore-alert{left:12px;right:auto}#orientation svg{margin:8px auto 18px}
     @media(prefers-reduced-motion:no-preference){#orientation svg{animation:turn 2.8s infinite ease-in-out}@keyframes turn{0%,20%{transform:rotate(0)}55%,95%{transform:rotate(-90deg)}}}
     @media(pointer:coarse){body:has(.world):has(#game-menu[hidden]) #expand{display:none}}
+    ${readFileSync('site/settings.css','utf8')}
     </style></head>`).replace('</body>', `
     <div id="stage-controls" hidden><button id="expand" aria-label="Toggle fullscreen" title="Toggle fullscreen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button><a href="/embed" id="direct" target="_blank" rel="noopener" hidden>Open player</a></div>
     <div class="player-note" id="orientation" hidden><svg width="38" height="48" viewBox="0 0 38 48" fill="none" stroke="#acf0b8" stroke-width="3"><rect x="6" y="2" width="26" height="44" rx="5"/><path d="M16 40h6"/></svg><strong>Rotate your device</strong><p>Turn your phone sideways to play.</p></div>
@@ -33,10 +34,11 @@ export function makePlayer(original, write) {
     <script>${readFileSync('site/player.js','utf8')}</script>
     </body>`)
   write('embed.html',player)
-  // The existing offline fallback is the player itself, including on launches from /.
+  // The empty relative URL resolves to the scope root, without a redirect from /index.html.
   const urls = JSON.parse(readFileSync('dist/sw.js','utf8').match(/,SHELL=(\[.*?\]);/)[1])
   if (urls[0] !== 'index.html') throw Error('Unexpected service worker shell')
   urls[0] = 'embed'
-  const stable = new Map(urls.filter(u=>!u.startsWith('assets/')).map(u=>[u,u==='embed'?player:readFileSync('dist/'+u)]))
+  urls.push('', ...readdirSync('dist/site').filter(file=>/\.(css|js|woff2|webp)$/.test(file)).map(file=>'site/'+file))
+  const stable = new Map(urls.filter(u=>!u.startsWith('assets/')).map(u=>[u,u==='embed'?player:readFileSync('dist/'+(u||'index.html'))]))
   write('sw.js', serviceWorkerSource(urls,shellVersion(urls,stable)))
 }

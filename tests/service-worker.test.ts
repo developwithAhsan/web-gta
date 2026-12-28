@@ -178,3 +178,17 @@ test('only the uncontrolled first visit writes the scene and a denied service wo
  expect(initialSceneWriter(true,{...first,webdriver:true})).toBeUndefined();
  expect(initialSceneWriter(true,{serviceWorker:{controller:{}}})).toBeUndefined();
 });
+
+test('the site keeps the homepage and player separate on failed navigations',async()=>{
+ let online=true;
+ const sw=worker(['embed','','site/site.css','site/site.js'],url=>online?page(url):undefined);
+ await sw.lifecycle('install');
+ await sw.lifecycle('activate');
+ online=false;
+ for(const [path,expected] of [['',''],['?utm_source=google',''],['?touch=1',''],['embed','embed'],['embed?touch=0','embed']]){
+  expect(await (await sw.request(SCOPE+path,'navigate') as Response).text()).toBe(SCOPE+expected);
+ }
+ for(const asset of ['site/site.css','site/site.js']){
+  expect(await (await sw.request(SCOPE+asset) as Response).text()).toBe(SCOPE+asset);
+ }
+});

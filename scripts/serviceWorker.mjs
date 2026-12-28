@@ -51,8 +51,13 @@ self.addEventListener('fetch',event=>{
  // Show the latest page online. Keep the installed copy paired with its chunks until a new install succeeds.
  if(request.mode==='navigate'){
   if(!PAGES.has(url.pathname))return;
+  // Keep the full site and its iframe distinct, even on visits with search parameters.
+  // Standalone builds still use index.html for both the scope root and index.html.
+  const key=url.origin+url.pathname;
+  const fallback=()=>current(PRECACHED.has(key)?key:PAGE);
   event.respondWith(Promise.resolve(event.preloadResponse).then(preloaded=>preloaded??fetch(request))
-   .catch(()=>current(PAGE).then(hit=>hit??Response.error())));
+   .then(async response=>response.status>=500?(await fallback())??response:response)
+   .catch(()=>fallback().then(hit=>hit??Response.error())));
   return;
  }
  const key=url.origin+url.pathname;

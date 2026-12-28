@@ -105,8 +105,9 @@ ${shareTags(url,name,summary)}
 }
 cpSync('site/static','dist/site',{recursive:true})
 const playerTags=shareTags(origin+'/embed','GTA San Andreas Browser Player',description)
-makePlayer(readFileSync('dist/index.html','utf8').replace('</head>',playerTags+'</head>'),write)
+const originalPlayer=readFileSync('dist/index.html','utf8').replace('</head>',playerTags+'</head>')
 write('index.html',page('/','Home',title,description,home(origin,icon,escape)))
+makePlayer(originalPlayer,write)
 for (const [slug,p] of Object.entries(pages)) write(slug+'/index.html',page('/'+slug+'/',p.label,p.title,p.description,p.body))
 write('404.html',page('/404.html','Page not found','404 – Page Not Found | GTA San Andreas Online','Return to the game or browse the San Andreas site map.',`
   <main class="lost-road">

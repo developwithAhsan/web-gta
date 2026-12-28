@@ -8,6 +8,26 @@
   const stage = byId('stage-controls')
   const full = byId('expand')
   const game = byId('app')
+  // The title controller exposes Options only after installing the start scene.
+  // An enabled Play button alone can also mean a retry after a failed download.
+  const menu = byId('game-menu')
+  const options = byId('title-options')
+  const play = byId('play')
+  const ready = new MutationObserver(() => {
+    if (options.hidden || play.disabled || play.hidden) return
+    ready.disconnect()
+    menu.removeAttribute('data-boot')
+    if (document.hasFocus() && (document.activeElement === document.body || menu.contains(document.activeElement))) {
+      play.focus({preventScroll:true})
+    }
+  })
+  ready.observe(menu, {subtree:true, attributes:true, attributeFilter:['hidden','disabled']})
+  for (const panel of menu.querySelectorAll('.audio-panel,.display-panel,.controls-panel')) {
+    const hint = document.createElement('p')
+    hint.className = 'menu-keys'
+    hint.textContent = '↑ ↓ Move   ·   ← → Adjust   ·   Enter Select   ·   Esc Back'
+    panel.append(hint)
+  }
   let booted = false
   let failed = false
   let inHome = false
