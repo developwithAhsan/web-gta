@@ -488,6 +488,7 @@ import { GamepadInput } from './input/GamepadInput';
 import { cacheFirstVisit, initialSceneWriter, registerShell } from './core/serviceWorker';
 import { storagePanel, optionalStorage } from './ui/storagePanel';
 import { touchOverlay } from './input/touchOverlay';
+import { cheatMenu } from './ui/cheatMenu';
 import { TouchControls, enterWidgetArt, goFullscreen, offerInstall, showHelpIcons, touchSettingsPanel, wantsTouchControls } from './input/TouchControls';
 import { attackWidgetArt } from './input/nativeAttackWidgetArt';
 import { DENSITY_SCALE, SIDE_MISSION_VEHICLES, readTouchSettings, resolutionRatio, saveTouchSettings } from './input/touchSettings';
@@ -5228,6 +5229,7 @@ async function boot() {
       case 'muscle':mission?.runtime.game.stats.set(23,1000);rebuildPlayerUnlessDriving();break;
       case 'skinny':mission?.runtime.game.stats.set(21,0);mission?.runtime.game.stats.set(23,0);rebuildPlayerUnlessDriving();break;
       case 'maxStamina':mission?.runtime.game.stats.set(22,1000);break;
+      case 'maxSexAppeal':mission?.runtime.game.stats.set(25,1000);break;
       case 'elvis':case 'gangMembers':case 'loveConquersAll':
         cheats.toggle(cheat);if(cheats.isActive(cheat))writeCheatRoster(cheat);break;
       case 'beachParty':case 'countryTraffic':{
@@ -5281,12 +5283,28 @@ async function boot() {
   input.onLetter=letter=>{
     // CCheat::DoCheats reads every key the pad sees outside the menus; the map (M) is an overlay here, so it keeps listening.
     if((paused&&!navigation?.open)||arsenal.open||loadingCheckpoint())return;
-    const cheat=cheats.add(letter);if(!cheat)return;
+    const cheat=cheats.add(letter);if(cheat)activateCheat(cheat);
+  };
+  function activateCheat(cheat:CheatName){
     // AddToCheatString: CHEAT8 when the cheat was on, CHEAT1 otherwise, in the help box (CHud::SetHelpMessage);
     // STAT_TIMES_CHEATED is the cheats' own count, bound into the stat table.
     hud.help(gxtHudText(cheats.wasActive?gxtText('CHEAT8','Cheat deactivated'):gxtText('CHEAT1','Cheat activated')));
     applyCheat(cheat);
-  };
+  }
+  // The picker uses the same pause, code matching, stats and effects as keyboard play.
+  const picker=cheatMenu(hud.element,{
+    canOpen:()=>started&&!paused&&!navigation?.open&&!arsenal.open&&!loadingCheckpoint()&&!graphicsLost&&
+      !document.querySelector('dialog[open]')&&!touch?.adjusting,
+    hold:()=>{releaseLockForOverlay();pause();hud.menu.hidden=true;},
+    resume:()=>{if(document.hidden||graphicsLost||upright?.matches)pause();else play();},
+    submit:entry=>{
+      if(loadingCheckpoint()||graphicsLost)return 'Wait for the game to finish loading.';
+      if(entry.vehicle&&(render.lighting.area!==0||!fleet))return 'Go outside to spawn a vehicle.';
+      const cheat=cheats.submit(entry.code);
+      if(!cheat)return 'This code is unavailable.';
+      activateCheat(cheat);
+    }
+  });
   /** A script message as the HUD prints it: its text, the ~a~ string and the ~1~ numbers put in, the controls named. */
   const scriptMessageText=(m:{key:string;insert?:string;numbers:readonly number[]})=>gxtHudText(insertNumbers(gxtText(m.key,m.key).replace('~a~',m.insert?gxtText(m.insert,m.insert):''),...m.numbers));
   function pause() {
@@ -5368,6 +5386,7 @@ async function boot() {
   let backArmed=false;
   function armBackButton(){if(backArmed)return;backArmed=true;try{history.pushState({groveStreetPlay:true},'');}catch{backArmed=false;}}
   const onPopState=()=>{if(!backArmed)return;backArmed=false;
+   if(picker.open){picker.close();armBackButton();return;}
    if(saveDialog.open){saveDialog.close();armBackButton();return;}
    // Adjusting the touch layout, back is Done: the layout is kept and the menu comes back.
    if(touch?.adjusting){touch.endAdjusting();armBackButton();return;}
@@ -5759,7 +5778,7 @@ async function boot() {
     const inVehicle=remoteMode()||!!(fleet?.occupiedTrain||worldCar?.occupied||fleet?.occupied||fleet?.occupiedPlane||fleet?.occupiedBoat||fleet?.occupiedBike||playerPassenger);
     hud.element.classList.toggle('in-vehicle',inVehicle);
     const pad=overlay.sync(started&&!paused&&!loadingCheckpoint()&&!navigation?.open&&!arsenal.open&&!sceneDialog.open,gamepad.lastUsed>lastTouchAt);
-    if(touch&&fleet)fleet.trafficScale=touchPopulation();
+    if(fleet)fleet.trafficScale=(touch?touchPopulation():1)*(cheats.isActive('reducedTraffic') ? 0.2 : 1);
     if(!pad)return;
     const asked=hud.shownPrompts().flatMap(controlsNamedIn);
     // Keep the captured Action button until release if FUDHLP3 expires mid-hold.
@@ -12440,7 +12459,7 @@ async function boot() {
   }
   frame = requestAnimationFrame(animate);
   cleanup = () => { clearScriptScenePreparation(); requestedCollision.dispose(); releaseTerrainTransfer(savedTransfer); releaseTerrainTransfer(interiorTransfer); releaseTerrainTransfer(flightTransfer); sessionCharacterChannel?.close(); disposeWater(); disposeSunTexture(); disposeObjectData?.(); disposeLighting(); characterChannel?.close();
-    overlay.dispose();
+    picker.dispose();overlay.dispose();
     alive = false;if(saveDialog.open)saveDialog.close(); cutscenes?.dispose();scriptText.dispose();stopFollowingTerrain(); saveProgress();window.removeEventListener('pagehide',saveProgress);for(const type of ['pointerdown','keydown','input','change','resize'] as const)window.removeEventListener(type,redrawHeld,{capture:true});canvas.removeEventListener('webglcontextrestored',redrawHeld);worldFx.dispose();breakManager.resetAll();breakPieces.dispose();weatherEffects.dispose();movingFog.dispose();birdsMesh.dispose();worldCoronas.dispose();lightPools.dispose();pickups.dispose();drops.dispose();occupants.dispose();sirens.dispose();skids.dispose();wakes.dispose();wantedHud.dispose();weaponView.dispose();weapons.dispose();arsenal.dispose();traffic?.dispose(); police?.dispose(); emergency?.dispose(); driveby?.dispose(); pedestrians?.dispose(); if(fleet)fleet.dispose();else worldCar?.dispose();staticWorld?.dispose();follower?.stop();sceneChannel?.close(); importedScene?.dispose(); cancelAnimationFrame(frame); input.dispose(); sound.dispose(); render.dispose(); sim.dispose();
     window.removeEventListener('touchstart',onTouchStart,{capture:true});window.removeEventListener('touchmove',onTouchMove,{capture:true});for(const type of ['touchend','touchcancel'] as const)window.removeEventListener(type,onTouchEnd,{capture:true});for(const type of ['keydown','mousedown'] as const)window.removeEventListener(type,onKeyOrMouse,{capture:true});upright?.removeEventListener('change',onUpright);window.removeEventListener('popstate',onPopState);document.removeEventListener('fullscreenchange',onFullscreenChange);
     document.removeEventListener('visibilitychange', onVisibility); window.removeEventListener('blur', onBlur);

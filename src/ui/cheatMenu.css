@@ -1,0 +1,61 @@
+/* The pad switch owns visibility for both HUD actions. */
+.game-ui .touch-switch {transform:translateX(calc(-100% - 4px))}
+.cheat-switch {
+  display:none;position:absolute;z-index:6;top:max(6px,env(safe-area-inset-top));left:calc(50% + 4px);
+  height:32px;min-width:96px;align-items:center;justify-content:center;gap:7px;
+  pointer-events:auto;touch-action:manipulation;cursor:pointer;
+  background:#09150ed9;color:#e4ffe9;border:1px solid #99d6a9;border-radius:18px;
+  font:700 13px/1 system-ui,sans-serif;text-shadow:0 1px 3px black;
+}
+.cheat-switch::before {content:'★';color:#ffc96b}
+.game-ui:not(.paused):not(:has(.touch-controls.editing)) .touch-switch:not([hidden]) + .cheat-switch {display:flex}
+.cheat-menu {
+  --accent:#a8e6aa;--line:#bce9cb40;
+  padding:clamp(10px,2vw,24px);margin:auto;
+  width:min(940px,94vw);height:min(730px,90dvh);max-width:96vw;max-height:94dvh;
+  border:1px solid var(--line);border-top:3px solid var(--accent);
+  background:#07100cdb;box-shadow:0 10px 60px #0009;
+  pointer-events:auto;color:white;overflow:hidden;color-scheme:dark;
+  font:600 clamp(14px,1.25vw,18px)/1.25 system-ui,sans-serif;
+}
+.cheat-menu[open] {display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:12px}
+.cheat-menu::backdrop {background:#03070640}
+.cheat-head,.cheat-groups,.cheat-row {display:flex;align-items:center;gap:10px}
+.cheat-head h2 {font:700 clamp(28px,5dvh,48px)/1 Unifraktur,serif;margin:0 auto 0 0;color:var(--accent)}
+.cheat-menu :is(button,input) {
+  font:inherit;border:1px solid var(--line);border-radius:4px;color:white;
+  background:#192b22c9;min-height:38px;padding:7px 12px;min-width:0;
+}
+.cheat-menu button {cursor:pointer;touch-action:manipulation}
+.cheat-menu input {width:min(40vw,330px);background:#050906a6;font-size:16px;user-select:text}
+.cheat-menu .cheat-close {background:var(--accent);color:#0c170e}
+.cheat-groups {overflow:auto;overscroll-behavior:contain;gap:6px;scrollbar-width:thin}
+.cheat-groups button {flex:none;font-size:14px}
+.cheat-menu button[aria-pressed=true] {color:var(--accent);background:#24442e;border-color:var(--accent)}
+.cheat-list {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-content:start;
+  overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#a8e6aa #06120c;
+}
+.cheat-menu .cheat-row {justify-content:space-between;text-align:left;min-height:53px;background:#0e1914bf;text-shadow:0 1px 3px #000}
+.cheat-row code {color:var(--accent);font:700 clamp(12px,1.12vw,15px)/1.25 monospace;overflow-wrap:anywhere;max-width:56%}
+.cheat-row small {display:block;color:#aff4be;font-size:12px;margin-top:3px}
+.cheat-menu button:disabled {cursor:default;color:#d0d6d2;background:#131313ad}
+.cheat-row:disabled code,.cheat-row:disabled small {color:#eac79a}
+.cheat-menu :focus-visible {outline:2px solid #ffe2a0;outline-offset:-3px}
+.cheat-menu button:enabled:is(:hover,:focus-visible,:active) {background:#294e35;color:white;border-color:var(--accent)}
+.cheat-note {color:#dce9df;font-size:13px;font-weight:500}
+@media (max-width:830px){.cheat-list{grid-template-columns:minmax(0,1fr)}}
+@media (pointer:coarse),(max-width:740px){
+  .game-ui :is(.cheat-switch,.touch-switch){height:42px;min-width:clamp(86px,15vw,108px);font-size:14px;border-radius:24px}
+  .game-ui .touch-switch::after {inset:-1px 0}
+  .cheat-menu :is(button,input) {min-height:44px}
+  .cheat-menu .cheat-row {min-height:56px;font-size:16px}
+  .cheat-row code {font-size:14px}
+}
+@media(max-height:480px){
+  .cheat-menu{height:96dvh;padding:8px 12px;width:min(960px,calc(100vw - 28px - env(safe-area-inset-left) - env(safe-area-inset-right)))}
+  .cheat-menu[open]{gap:6px}
+  .cheat-note{font-size:12px}
+}
+@media(max-height:240px){.cheat-menu .cheat-groups,.cheat-note{display:none}}
+@media(max-width:460px){.cheat-menu .cheat-row{flex-wrap:wrap;gap:4px}.cheat-row code{max-width:100%}.cheat-menu input{width:36vw}}

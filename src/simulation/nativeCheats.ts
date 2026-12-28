@@ -51,6 +51,15 @@ export class NativeCheats {
    return name;
   }
  }
+ /** A complete menu selection must not concatenate with partially typed keys. */
+ submit(code:string){
+  this.text='';
+  for(const key of code){
+   const match=this.add(key);
+   if(match)return match;
+  }
+  this.text='';
+ }
  /** CCheat::ResetCheats (0x438450). */
  reset(){this.active.clear();this.text='';this.hasCheated=false;}
 }
