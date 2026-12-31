@@ -1,11 +1,12 @@
 import {readFileSync,mkdirSync,writeFileSync,cpSync} from 'node:fs'
 import {pages,credit,address} from './articles.mjs'
-import {home,title,description,faq} from './home.mjs'
+import {home,title,description,faq,scenes} from './home.mjs'
 import {makePlayer} from './player.mjs'
 
 // Preserve the existing standalone distribution for subdirectory builds.
 if (process.env.BASE_PATH && process.env.BASE_PATH !== '/') process.exit(0)
 const origin = new URL(process.env.SITE_ORIGIN || 'https://playgtasa.cc').origin
+const screenshots = scenes.map(([file]) => origin+'/site/'+file+'.webp')
 const write = (path,data) => {
   mkdirSync('dist/'+path.split('/').slice(0,-1).join('/'),{recursive:true})
   writeFileSync('dist/'+path,data)
@@ -36,7 +37,7 @@ const footer = `<footer><div class="wrap">
   <aside id="follow" hidden><button aria-label="Dismiss follow suggestion">×</button><strong>Follow the developer</strong><p>Get browser game updates from Ahsan.</p><div class="row social">${socials(2)}</div></aside>`
 const header = `<header><div class="wrap row">${brand}<a class="push" href="/">Home</a><a class="wide" href="/guide/">How to Play</a><a href="/#player" class="cta">Play now</a></div></header>`
 const routes = ['/',...Object.keys(pages).map(k=>'/'+k+'/'),'/sitemap/']
-pages.sitemap = {label:'Sitemap',title:'San Andreas Website Sitemap',description:'Find the browser game, player guides, help pages, contact information and website policies in one place.',body:`<h2>Player and guides</h2><div class="links"><a href="/">Play GTA San Andreas</a><a href="/#about">About the game and screenshots</a><a href="/#embed">Embed on your site</a><a href="/#faq">Frequently asked questions</a>${['guide','requirements','troubleshooting'].map(link).join('')}</div><h2>Website and policies</h2><div class="links">${Object.keys(pages).slice(3).map(link).join('')}</div>`}
+pages.sitemap = {label:'Sitemap',title:'San Andreas Website Sitemap',description:'Find the browser game, player guides, help pages, contact information and website policies in one place.',body:`<h2>Player and guides</h2><div class="links"><a href="/">Play GTA San Andreas</a><a href="/#about">About the game and screenshots</a><a href="/guide/#cheats">GTA San Andreas cheat codes</a><a href="/#embed">Embed on your site</a><a href="/#faq">Frequently asked questions</a>${['guide','requirements','troubleshooting'].map(link).join('')}</div><h2>Website and policies</h2><div class="links">${Object.keys(pages).slice(3).map(link).join('')}</div>`}
 const homepageKeywords = [
   "gta san andreas online",
   "gta san andreas online play",
@@ -77,7 +78,7 @@ const homepageKeywords = [
 function shareTags(url,name,summary) {
   const image=origin+'/site/san-andreas-share.png'
   const imageAlt='GTA San Andreas artwork of a man wearing an orange cap, sunglasses and a gold chain'
-  return `<meta property="og:type" content="website"><meta property="og:url" content="${url}"><meta property="og:title" content="${escape(name)}"><meta property="og:description" content="${escape(summary)}">
+  return `<meta property="og:site_name" content="San Andreas Browser Player"><meta property="og:type" content="website"><meta property="og:url" content="${url}"><meta property="og:title" content="${escape(name)}"><meta property="og:description" content="${escape(summary)}">
 <meta property="og:image" content="${image}"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="640"><meta property="og:image:height" content="640"><meta property="og:image:alt" content="${imageAlt}">
 <meta name="twitter:card" content="summary"><meta name="twitter:image" content="${image}"><meta name="twitter:image:alt" content="${imageAlt}"><meta name="twitter:title" content="${escape(name)}"><meta name="twitter:description" content="${escape(summary)}">`
 }
@@ -87,13 +88,25 @@ function page(path,label,name,summary,body) {
   const launch = top ? `<script>document.getElementById('session').src='/embed'+location.search</script>` : ''
   const graph=[
     {'@type':'WebSite','@id':origin+'/#website',name:'San Andreas Browser Player',url:origin+'/',inLanguage:'en',creator:{'@type':'Person',name:'Muhammad Ahsan',url:network.portfolio}},
-    {'@type':path==='/about/'?'AboutPage':path==='/contact/'?'ContactPage':'WebPage',url,name,description:summary,isPartOf:{'@id':origin+'/#website'}}
+    {'@type':path==='/about/'?'AboutPage':path==='/contact/'?'ContactPage':'WebPage','@id':url+'#webpage',url,name,description:summary,inLanguage:'en',isPartOf:{'@id':origin+'/#website'}}
   ]
   if (top) {
     graph[1].mainEntity = {'@id':url+'#game'}
-    graph.push({'@type':'VideoGame','@id':url+'#game',name:'Grand Theft Auto: San Andreas',url,image:origin+'/site/san-andreas-share.png',playMode:'https://schema.org/SinglePlayer',publisher:{'@type':'Organization',name:'Rockstar Games'}},
-    {'@type':'FAQPage','@id':url+'#faq',mainEntity:faq.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))})
-  } else graph.push({'@type':'BreadcrumbList',itemListElement:['Home',label].map((item,i)=>({'@type':'ListItem',position:i+1,name:item,item:i?url:origin+'/'}))})
+    graph[1].primaryImageOfPage = {'@type':'ImageObject',contentUrl:screenshots[0],width:1152,height:648}
+    graph[1].hasPart = {'@id':url+'#faq'}
+    graph.push({
+      '@type':'VideoGame','@id':url+'#game',name:'Grand Theft Auto: San Andreas',
+      alternateName:['GTA San Andreas','GTA SA'],url,image:origin+'/site/san-andreas-share.png',
+      screenshot:screenshots,gamePlatform:'Web browser',playMode:'https://schema.org/SinglePlayer',
+      publisher:{'@type':'Organization',name:'Rockstar Games'}
+    },{
+      '@type':'FAQPage','@id':url+'#faq',url:url+'#faq',inLanguage:'en',
+      mainEntity:faq.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))
+    })
+  } else {
+    graph[1].breadcrumb = {'@id':url+'#breadcrumb'}
+    graph.push({'@type':'BreadcrumbList','@id':url+'#breadcrumb',itemListElement:['Home',label].map((item,i)=>({'@type':'ListItem',position:i+1,name:item,item:i?url:origin+'/'}))})
+  }
   return `<!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 ${top?'<meta name="monetag" content="97a1c5d3a1f1d713749217923acfc8af">':''}
@@ -102,6 +115,7 @@ ${missing?'<meta name="robots" content="noindex">':`<link rel="canonical" href="
 <meta name="theme-color" content="#101311"><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=sa"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=sa">
 ${top?'<link rel="manifest" href="/manifest.webmanifest">':''}
 ${shareTags(url,name,summary)}
+<link rel="preload" href="/site/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site/site.css"><script defer src="/site/site.js"></script></head>
 <body>${top?body:missing?header+body:header+`<main class="article"><nav aria-label="Breadcrumb"><a href="/">Home</a> / ${label}</nav><h1>${label}</h1>${body}<a class="external" href="/">← Back to the game</a></main>`}${footer}${launch}</body></html>`
 }
@@ -142,7 +156,12 @@ Disallow: /cdn-cgi/
 
 Sitemap: ${origin}/sitemap.xml
 `)
-write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+routes.map(path=>'<url><loc>'+origin+path+'</loc></url>').join('\n')+'\n</urlset>')
+const images = screenshots.map(src=>`<image:image><image:loc>${src}</image:loc></image:image>`).join('\n')
+write('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${routes.map(path=>`<url><loc>${origin}${path}</loc>${path==='/' ? '\n'+images+'\n' : ''}</url>`).join('\n')}
+</urlset>
+`)
 write('_headers',`/*
   Referrer-Policy: strict-origin-when-cross-origin
   X-Content-Type-Options: nosniff

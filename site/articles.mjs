@@ -1,3 +1,5 @@
+import {cheats} from './cheats.mjs'
+
 export const address = 'ahsan.ahsan.2977@gmail.com'
 export const mail = '<a href="mailto:'+address+'">'+address+'</a>'
 export const developer = '<a href="https://muhammad-ahsan.pages.dev/" target="_blank" rel="noopener noreferrer">Ahsan</a>'
@@ -9,6 +11,7 @@ function add(slug,label,title,description,body) {
 
 add('guide','How to Play','How to Play GTA San Andreas in a Browser','Start a new game, ride your first bike, learn the radar, switch to touch controls and save a second copy of your progress before a difficult mission.',`
 <p>Start at the <a href="/#player">player</a>. If you are using a phone, turn it sideways so your thumbs have room on either side of the picture. On a laptop, click inside the game to give it keyboard focus. Sound may need that first click or tap too.</p>
+<p>Jump to <a href="#keyboard">keyboard controls</a>, <a href="#touch">mobile controls</a>, <a href="#map">map and waypoints</a>, <a href="#cheats">cheat codes</a> or <a href="#saves">save slots</a>.</p>
 <h2>Start a new campaign</h2>
 <ol><li>Wait for <strong>Start Game</strong> to become available. Leave the tab open while the first part of the world loads.</li>
 <li>Choose <strong>Start Game → New Game</strong> to see CJ arrive back in Los Santos. To pick up a previous session, choose <strong>Load Game</strong> and check the slot before confirming.</li>
@@ -16,7 +19,7 @@ add('guide','How to Play','How to Play GTA San Andreas in a Browser','Start a ne
 <h2>Ride home</h2>
 <p>Stand beside the bicycle and use the vehicle action. Wait until CJ is seated before accelerating. Start with short taps on the steering keys. The camera follows the turn, so holding the key until the street looks straight can send you across the next lane.</p>
 <p>Look at the radar before you reach a junction. The marker gives you a direction, but a wall, railway line or freeway can sit between you and it. Take the next clear road if you miss a turn. When you reach Grove Street, slow down and approach the mission marker on foot if riding through it does nothing.</p>
-<h2>Keyboard and mouse</h2>
+<h2 id="keyboard">Keyboard and mouse</h2>
 <p>These are the default actions. The same key can do different things when you are driving, on foot or looking at a menu.</p>
 <table><thead><tr><th>Action</th><th>Input</th></tr></thead><tbody>
 <tr><td>Move or steer</td><td>W A S D</td></tr>
@@ -28,15 +31,17 @@ add('guide','How to Play','How to Play GTA San Andreas in a Browser','Start a ne
 <tr><td>Fire / switch weapon</td><td>Left button / Q or E</td></tr>
 <tr><td>Change camera</td><td>V or Home</td></tr>
 <tr><td>Map / pause</td><td>M / Escape</td></tr>
+<tr><td>Open the Cheats menu</td><td>F2</td></tr>
 </tbody></table>
 <p>For a bicycle jump, hold and release left Ctrl. When riding, the left mouse button or right Ctrl lets you fire without charging a jump. In an aircraft, W and S change throttle, the up and down arrows control pitch, A and D bank and Q and E steer the rudder. G operates retractable landing gear where fitted.</p>
-<h2>Use the map between missions</h2>
+<h2 id="map">Use the map between missions</h2>
 <p>Open the map with M or tap the radar. Set a waypoint, close the map and compare the marker with the streets around you. Look for a bridge first when a channel or expressway divides the route. Heading straight toward a marker can put you under the road you need.</p>
 <p>When a mission sends you after a moving vehicle, watch the next intersection as well as the target. Brake before the corner, turn and then accelerate. Leaving a little distance makes it easier to follow a sudden change of direction without colliding.</p>
-<h2>Set up touch controls</h2>
+<h2 id="touch">Set up touch controls</h2>
 <p>Use your left thumb on the movement stick. Drag an empty area on the right to look around. Tap the weapon icon to cycle forward or swipe left on it to go back. The game changes buttons as CJ gets into a car, starts swimming or enters a shop. A missing vehicle button can simply mean you are standing too far from the door.</p>
 <p>Open <strong>Controls</strong> to adjust the layout, steering and sensitivity. Test one change at a time on a quiet road. If the camera swings past a target, reduce sensitivity before moving the buttons. On a hybrid laptop you can <a href="/?touch=1">start with touch enabled</a> or <a href="/?touch=0">use desktop controls</a>. Both links reload the player, so save first.</p>
-<h2>Save before switching devices</h2>
+${cheats}
+<h2 id="saves">How to save and load your game in the browser</h2>
 <p>At a save point, choose one of eight slots and confirm. Keep two slots in rotation. Save the start of a difficult stretch in one, then use the other after you finish it. Check the load list before overwriting an older save.</p>
 <p>Return with the same browser profile and site address. A bookmark remembers where the page is, but it cannot transfer your campaign. Private browsing, a different domain and some embedded views can have separate storage. See <a href="/privacy-policy/">how browser storage works</a> before clearing any data.</p>
 <h2>Take a break safely</h2>
@@ -66,15 +71,15 @@ add('troubleshooting','Troubleshooting','Why Has GTA San Andreas Stopped Loading
 <h2>The menu opens but Start Game stays disabled</h2>
 <p>Menu artwork can appear before the opening world is ready. On a first visit, leave the tab in front and let the transfer finish. If you switched between Wi-Fi and mobile data midway, wait until one connection is stable before retrying. Check whether your network needs a sign-in page.</p>
 <p>If a progress value stops changing, write down the exact label beside it. A download and the work of preparing data for the renderer can take different amounts of time. Repeated refreshes may restart the same operation. Try one reload on a stable connection. If it stops in exactly the same place again, include that detail in your report.</p>
-<h2>The picture goes black</h2>
+<h2 id="black-screen">The picture goes black</h2>
 <p>First exit fullscreen. If you can still hear the game, pause it and check whether the image returns in a smaller view. Close other graphics-heavy tabs and restart the browser if the problem persists. If the screen went black immediately after switching apps on a phone, the operating system may have suspended the tab or released its graphics resources.</p>
 <p>If the player works in a new browser profile, compare extensions and site permissions. Leave your original profile intact so you can return to its saves. If it fails only on another website, <a href="/embed" target="_blank" rel="noopener">open the player directly</a> to rule out restrictions imposed by the enclosing page.</p>
 <h2>The tab closes or stutters</h2>
 <p>A tab that disappears without an in-game message may have run out of available memory. Close unused applications and try again after the device cools. Where available, lower graphics and population settings in Display. Test the same route after a single change. This helps distinguish a demanding intersection from a slowdown affecting every area.</p>
-<h2>Controls or sound are missing</h2>
+<h2 id="input">Controls or sound are missing</h2>
 <p>Click or tap inside the player after using a page link. A browser can keep keyboard focus on the last button you used. If Escape only releases the pointer, check the menu before pressing it again. For silent playback, check tab mute and device volume, then interact with the game. Some browsers wait for a gesture before starting audio.</p>
-<p>On a phone, turn the device sideways and check rotation lock. Touch actions change with the current activity. If a touchscreen laptop starts with mouse controls, see the <a href="/guide/">touch override links</a>. Save before switching modes because those links reopen the page.</p>
-<h2>My save is missing</h2>
+<p>On a phone, turn the device sideways and check rotation lock. Touch actions change with the current activity. If a touchscreen laptop starts with mouse controls, see the <a href="/guide/#touch">touch override links</a>. Save before switching modes because those links reopen the page.</p>
+<h2 id="missing-save">My save is missing</h2>
 <p>Check the full address, browser profile and device you used last time. A game embedded on another domain can have its own storage partition. Reopen the original page and choose Start Game → Load Game. Do not create a replacement save in the same slot until you have checked. Clearing browser data or leaving private browsing may remove local progress. There is no account-based restore tool here.</p>
 <h2>Send a useful report</h2>
 <p>Include the device model, browser version, site address, exact message and the last action that worked. Mention whether it happened on a direct visit or in an iframe. A cropped screenshot is useful if it hides personal details. <a href="/contact/">Contact the developer</a> or review the <a href="/requirements/">requirements</a> before trying another device.</p>`)

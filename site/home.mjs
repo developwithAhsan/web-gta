@@ -5,7 +5,7 @@ const opening = 'Play GTA San Andreas (2004) free in your browser with PC and mo
 const features = 'Explore San Andreas, complete missions, and use cheat codes.'
 export const description = opening+' '+features
 export const faq = [
-  ['Can I play GTA San Andreas online in my browser?', 'Yes. You can play Grand Theft Auto: San Andreas on this website. Scroll up to the player, wait for Start Game and choose New Game to begin. Online access here means a single-player game running in your browser.'],
+  ['Can I play GTA San Andreas online in my browser?', 'Yes. Wait for the player above to finish loading, then select Start Game and New Game. To continue a saved campaign, use Load Game in the same browser profile. This version runs the single-player story on your device.'],
   ['Do I need to install an app?', 'No separate game client is needed. Your browser still downloads scripts, models, textures and other game data, so the first visit can use a significant amount of data.'],
   ['Can I play on Android, iPhone or iPad?', 'Open this page in a current mobile browser such as Chrome on Android or Safari on iOS. Turn your device sideways. Graphics support, available memory and fullscreen behavior vary by device.'],
   ['Will it work on a Chromebook?', 'It can, provided your browser can run WebGL 2, WebAssembly and web workers. Close unused tabs and check that your school or work profile allows hardware acceleration.'],
@@ -15,14 +15,14 @@ export const faq = [
   ['How do I use fullscreen?', 'Choose Fullscreen below the player. Press Escape or use your device’s exit gesture to leave. If your browser limits fullscreen in a frame, open the standalone player.'],
   ['Can I change the touch controls?', 'Yes. Open Controls in the player to adjust layout and steering. If a hybrid device shows the wrong controls, save first, then use the touch override links in How to Play.'],
   ['Can I use a keyboard, mouse or controller?', 'Yes. Click inside the game first. Use WASD to move and the mouse to look around. For a compatible gamepad, connect it and press a button with the player in focus.'],
-  ['How do I use GTA San Andreas cheat codes on PC?', 'Click inside the game and type the code during gameplay with the pause menu closed. Type HESOYAM to restore health and armor and add $250,000, or type KANGAROO to jump higher. Look for the confirmation message in the game.'],
+  ['How do I use GTA San Andreas cheat codes on mobile or PC?', 'Save in a separate slot first. During play, tap Cheats on mobile or press F2 on PC. Search for an effect, then tap the result or press Enter. Try HESOYAM for health, armor and $250,000. With a keyboard you can also type the code while playing.'],
   ['Where is my progress saved?', 'Choose a slot at a save point. Return to this site in the same browser profile, then select Start Game and Load Game. A different device, address or embedded website may have separate storage.'],
   ['Will clearing site data delete my saves?', 'It can. Your browser holds local progress as well as cached files. Avoid clearing site storage or ending a private session if you need to keep a save.'],
-  ['Can I join a multiplayer server?', 'No. This player runs a single-player campaign. There is no multiplayer lobby or server browser.'],
+  ['Does GTA San Andreas online here support multiplayer or SA-MP?', 'No. You play CJ’s single-player story. This browser player cannot join San Andreas Multiplayer (SA-MP) servers or host a session with friends.'],
   ['How do I put the game on my website?', 'Copy the iframe in Embed on your site and paste it into an HTML block. Keep the fullscreen permission and test the published page. Some site editors restrict external frames.'],
   ['How can I contact the developer?', 'Use Contact Us in the footer to email Ahsan. Include your device, browser version, the page address and the last action that worked.']
 ]
-const scenes = [
+export const scenes = [
   ['grove','Ganton','CJ looking across the Grove Street cul-de-sac at a parked car'],
   ['strip','Las Venturas','CJ on a Las Venturas boulevard beside a police car at sunset'],
   ['square','Los Santos','CJ on a downtown Los Santos street near City Hall'],
@@ -60,10 +60,10 @@ export function home(origin,icon,escape) {
         <div><h2>About GTA San Andreas</h2>
         <p>Five years after leaving Los Santos, Carl “CJ” Johnson returns for his mother’s funeral. His first trip home ends in an alley with a bicycle. The ride back to Grove Street introduces the neighborhood you’ll spend the next few hours trying to hold together.</p>
         <p>Follow the story from Los Santos through the countryside, up the hills of San Fierro and out to the casinos of Las Venturas. Between missions, try a different route across town, change CJ’s clothes or haircut, work on his driving skills or take a taxi shift.</p>
-        <p>This independent browser version runs on your device. The browser downloads game data as you play, with no separate client to install. Controls and mission behavior can differ from other editions.</p>
+        <p>To start this independent single-player version, choose <strong>Start Game → New Game</strong> above. On a laptop, click inside the player and press F beside the bicycle. On a phone, turn the screen sideways, walk up to the bike and tap the vehicle button. The browser loads more game data as you travel.</p>
         <div class="credit">Website &amp; browser integration · ${credit}</div></div>
         <figure id="gallery" aria-label="Gameplay screenshots" aria-roledescription="carousel">
-          <div class="shots">${scenes.map(([file,name,alt],i)=>`<img loading="lazy" decoding="async" width="1152" height="648" src="/site/${file}.webp" alt="${alt}" data-name="${name}" aria-hidden="${!!i}">`).join('')}</div>
+          <div class="shots">${scenes.map(([file,name,alt],i)=>`<img loading="lazy" decoding="async" fetchpriority="low" width="1152" height="648" src="/site/${file}.webp" alt="${alt}" data-name="${name}" aria-hidden="${!!i}">`).join('')}</div>
           <figcaption class="row"><span id="count">01 / 04</span><strong id="place">${scenes[0][1]}</strong>
           <button class="push" id="prev" aria-label="Previous image">${icon('left')}</button>
           <button id="pause" aria-label="Pause slideshow">${icon('pause')}</button>
@@ -79,13 +79,13 @@ export function home(origin,icon,escape) {
       <pre tabindex="0"><code>${escape(code)}</code></pre></div>
     </section>
     <section id="faq" class="block split"><div><div class="tag">Player support</div><h2>Frequently asked questions</h2><p>Need a hand with a specific issue?</p>
-    <div class="links"><a href="/guide/">How to Play ${icon('arrow')}</a><a href="/requirements/">Browser Requirements ${icon('arrow')}</a><a href="/troubleshooting/">Troubleshooting ${icon('arrow')}</a></div></div>
+    <div class="links"><a href="/guide/" target="_blank" rel="noopener">How to Play ${icon('arrow')}</a><a href="/guide/#cheats" target="_blank" rel="noopener">Cheat codes for PC and mobile ${icon('arrow')}</a><a href="/requirements/" target="_blank" rel="noopener">Browser Requirements ${icon('arrow')}</a><a href="/troubleshooting/" target="_blank" rel="noopener">Troubleshooting ${icon('arrow')}</a></div></div>
     <div>${faq.map(([q,a],i)=>`<details ${!i?'open':''}><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></section>
-    <section id="quick" class="block"><div class="tag">Quick guide</div><h2>Your first few minutes</h2>
-      <div class="trio"><div><h3>Get around</h3><p>Click inside the game. Use WASD to move, Shift to sprint and Space to jump. Stand beside the bike and press F. In a car, use W to accelerate and S to slow down. Open the map with M.</p></div>
-      <div><h3>Play on a phone</h3><p>Turn your phone sideways. Steer with the left stick and drag on the right to look around. Tap the radar to see the map. The buttons change when you climb into a vehicle.</p></div>
-      <div><h3>Keep your progress</h3><p>Choose a slot at a save point before leaving. Saves stay in this browser profile. A bookmark won’t transfer a save to a different device. Read about <a href="/privacy-policy/">local storage</a>.</p></div></div>
-      <h3>How the browser runs the game</h3><p>Three.js draws the city using WebGL 2. The Rapier physics engine runs through WebAssembly, and workers prepare game data in the background. A first visit needs a stable connection. On a low-memory laptop, close unused tabs before you start. If the screen goes black, <a href="/troubleshooting/">check the loading guide</a> before resetting your browser.</p>
+    <section id="quick" class="block"><div class="tag">Quick guide</div><h2>How to play GTA San Andreas in your browser</h2>
+      <div class="trio"><div><h3>Get around</h3><p>Click inside the game. Use WASD to move, Shift to sprint and Space to jump. Stand beside the bike and press F. In a car, use W to accelerate and S to slow down. Open the map with M. See all <a href="/guide/#keyboard" target="_blank" rel="noopener">keyboard controls</a>.</p></div>
+      <div><h3>Play on a phone</h3><p>Turn your phone sideways. Steer with the left stick and drag on the right to look around. Tap the radar to see the map. The <a href="/guide/#touch" target="_blank" rel="noopener">touch controls</a> change when you enter a vehicle.</p></div>
+      <div><h3>Keep your progress</h3><p>Choose a slot at a save point before leaving. Saves stay in this browser profile. A bookmark won’t transfer a save to a different device. See <a href="/guide/#saves" target="_blank" rel="noopener">how to save and reload</a>.</p></div></div>
+      <h3>How the browser runs the game</h3><p>Three.js draws the city using WebGL 2. The Rapier physics engine runs through WebAssembly, and workers prepare game data in the background. A first visit needs a stable connection. On a low-memory laptop, close unused tabs before you start. If the screen goes black, <a href="/troubleshooting/#black-screen" target="_blank" rel="noopener">check the loading guide</a> before resetting your browser.</p>
       <a class="external" href="#player">Back to the game ↑</a>
     </section>
   </div></main>`

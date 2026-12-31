@@ -79,6 +79,23 @@ assert.ok(existsSync('dist/site/san-andreas-share.png'))
 assert.equal(titles.size,paths.length)
 assert.equal(descriptions.size,paths.length)
 const front=read('index.html')
+const graph=JSON.parse(front.match(/application\/ld\+json">(.+?)<\/script>/)[1])['@graph']
+const pictures=[...front.matchAll(/<img [^>]*src="([^"]+)"/g)].map(match=>origin+match[1])
+assert.ok(pictures.length>0)
+assert.deepEqual([...sitemap.matchAll(/<image:loc>([^<]+)<\/image:loc>/g)].map(m=>m[1]),pictures)
+assert.deepEqual(graph.find(node=>node['@type']==='VideoGame').screenshot,pictures)
+const questions=graph.find(node=>node['@type']==='FAQPage').mainEntity
+assert.deepEqual(questions.map(q=>[q.name,q.acceptedAnswer.text]),
+  [...front.matchAll(/<summary>(.*?)<\/summary><p>(.*?)<\/p>/g)].map(m=>m.slice(1)))
+const guide=read('guide/index.html')
+const {cheatEntries}=await import('../src/ui/cheatEntries.ts')
+const codes=html=>[...html.matchAll(/<code>([A-Z]+)<\/code>/g)].map(m=>m[1]).sort()
+const [enabled,disabled]=guide.split('<summary>Unavailable in this browser version')
+assert.ok(front.includes('href="/guide/#cheats"') && guide.includes('id="cheats"'))
+for (const unavailable of [true,false]) {
+  const expected=cheatEntries.filter(row=>row.unavailable===unavailable).map(row=>row.code).sort()
+  assert.deepEqual(codes(unavailable?disabled||'':enabled),expected)
+}
 const launch=front.indexOf("document.getElementById('session').src=")
 for(const element of ['id="screen"','id="about"','id="gallery"','id="embed"','id="faq"','<footer']){
   assert.ok(front.includes(element)&&front.indexOf(element)<launch,element+' must precede player startup')
